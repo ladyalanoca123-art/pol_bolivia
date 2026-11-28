@@ -227,7 +227,7 @@ class SubidaMultipleFotosTest extends TestCase
         $this->assertSame([], $this->archivosNuevos());
     }
 
-    public function test_el_respaldo_del_trigger_distingue_el_limite_de_fotos_del_de_video(): void
+    public function test_el_respaldo_del_trigger_reconoce_solo_el_error_del_limite_de_fotos(): void
     {
         $error = fn (string $codigo, string $mensaje) => new QueryException('pgsql', 'insert into fotos_mascota ...', [],
             new class($codigo, $mensaje) extends \PDOException
@@ -240,7 +240,6 @@ class SubidaMultipleFotosTest extends TestCase
             });
 
         $this->assertTrue(FotoMascota::esErrorDeLimiteDeFotos($error('P0001', 'SQLSTATE[P0001]: Raise exception: 7 ERROR: Una mascota no puede tener más de 4 fotos')));
-        $this->assertFalse(FotoMascota::esErrorDeLimiteDeFotos($error('P0001', 'SQLSTATE[P0001]: Raise exception: 7 ERROR: Una mascota no puede tener más de 1 video')));
         $this->assertFalse(FotoMascota::esErrorDeLimiteDeFotos($error('23505', 'SQLSTATE[23505]: Unique violation: idx_orden_unico_por_mascota')));
     }
 

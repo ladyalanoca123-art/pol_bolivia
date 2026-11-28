@@ -24,7 +24,7 @@ class FotoMascota extends Model
 
     /**
      * Si el error es el de validar_limite_multimedia() por exceso de fotos (RAISE EXCEPTION, SQLSTATE P0001,
-     * "Una mascota no puede tener más de 4 fotos"); el de video ("más de 1 video") no cuenta.
+     * "Una mascota no puede tener más de 4 fotos").
      */
     public static function esErrorDeLimiteDeFotos(QueryException $exception): bool
     {

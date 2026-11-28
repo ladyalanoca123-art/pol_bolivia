@@ -241,16 +241,14 @@ class PanelPrincipalTest extends TestCase
     {
         // El trigger diferido trigger_validar_minimo_fotos solo valida al confirmar (COMMIT); la
         // transacción de la prueba nunca confirma, lo que permite comprobar este control de seguridad.
-        $sinFoto = $this->mascota(conFoto: false);
-        $soloVideo = $this->mascota(conFoto: false);
-        FotoMascota::create(['mascota_id' => $soloVideo->id, 'tipo' => 'video', 'url' => 'mascotas/v.mp4', 'es_principal' => false, 'orden' => 1]);
+        $this->mascota(conFoto: false);
+        $this->mascota(conFoto: false);
         $this->mascota();
 
         $aviso = $this->panel()['avisos']['mascotas_sin_fotos'];
 
         $this->assertSame(2, $aviso['total']);
         $this->assertSame('2 mascotas disponibles no tienen foto y no lucen en el catálogo.', $aviso['texto']);
-        $this->assertNotNull($sinFoto);
     }
 
     // ---------- Bandeja ----------

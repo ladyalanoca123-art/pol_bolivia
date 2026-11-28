@@ -66,7 +66,7 @@ class PresentadorAuditoria
 
     /** Valores legibles de los campos con opciones fijas (además del estado). */
     private const OPCIONES = [
-        'tipo' => ['salud' => 'Salud', 'maltrato' => 'Posible maltrato', 'perdida_contacto' => 'Pérdida de contacto', 'otro' => 'Otro', 'foto' => 'Foto', 'video' => 'Video'],
+        'tipo' => ['salud' => 'Salud', 'maltrato' => 'Posible maltrato', 'perdida_contacto' => 'Pérdida de contacto', 'otro' => 'Otro', 'foto' => 'Foto'],
         'especie' => ['perro' => 'Perro', 'gato' => 'Gato'],
         'sexo' => ['macho' => 'Macho', 'hembra' => 'Hembra'],
         'tamano' => ['pequeno' => 'Pequeño', 'mediano' => 'Mediano', 'grande' => 'Grande'],

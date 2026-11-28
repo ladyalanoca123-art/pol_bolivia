@@ -191,7 +191,7 @@ class MascotaController extends Controller
             $this->deletePhotos($imagenSegura, $paths);
 
             // Respaldo: el conteo de arriba ya lo evita, pero si validar_limite_multimedia() rechaza el INSERT por el
-            // límite de fotos (no el de video) se informa igual. Cualquier otro error queda registrado.
+            // límite de fotos se informa igual. Cualquier otro error queda registrado.
             if (FotoMascota::esErrorDeLimiteDeFotos($exception)) {
                 return to_route('admin.mascotas.show', $mascota)->withErrors([$field => FotoMascota::MENSAJE_LIMITE]);
             }

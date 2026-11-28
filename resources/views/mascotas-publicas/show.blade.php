@@ -1,6 +1,5 @@
 @php
     $fotos = $mascota->fotos->where('tipo', 'foto');
-    $videos = $mascota->fotos->where('tipo', 'video');
     $fotoPrincipal = $fotos->firstWhere('es_principal', true) ?? $fotos->first();
 @endphp
 
@@ -60,10 +59,6 @@
                     @else
                         <div class="flex aspect-square items-center justify-center rounded-2xl bg-stone-200 text-stone-500">Sin fotografía disponible</div>
                     @endif
-
-                    @foreach ($videos as $video)
-                        <video controls class="w-full rounded-xl"><source src="{{ Storage::disk('public')->url($video->url) }}"></video>
-                    @endforeach
                 </div>
 
                 <div>
