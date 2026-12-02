@@ -192,27 +192,46 @@ class ImagenSegura
             throw new ImagenNoProcesada('No existe el archivo de la imagen.');
         }
 
-        if ($almacen->exists($rutaMiniatura) && self::miniaturaValida($almacen->path($rutaMiniatura))) {
-            return 'omitida';
+        // En la nube (ALMACEN_NUBE) los archivos no tienen ruta en el servidor: se leen en archivos temporales.
+        $enDisco = config("filesystems.disks.{$disco}.driver") === 'local';
+        $temporales = [];
+        $rutaLocal = function (string $r) use ($almacen, $enDisco, &$temporales): string {
+            if ($enDisco) {
+                return $almacen->path($r);
+            }
+
+            $temporal = tempnam(sys_get_temp_dir(), 'pol');
+            file_put_contents($temporal, (string) $almacen->get($r));
+
+            return $temporales[] = $temporal;
+        };
+
+        try {
+            if ($almacen->exists($rutaMiniatura) && self::miniaturaValida($rutaLocal($rutaMiniatura))) {
+                return 'omitida';
+            }
+
+            $origen = $rutaLocal($ruta);
+
+            if (($problema = self::problema($origen, exigirMinimo: false)) !== null) {
+                throw new ImagenNoProcesada($problema);
+            }
+
+            if ($simular) {
+                return 'procesada';
+            }
+
+            $imagen = @imagecreatefromstring((string) file_get_contents($origen));
+
+            if ($imagen === false) {
+                throw new ImagenNoProcesada(self::MENSAJE_INVALIDA);
+            }
+
+            $miniatura = $this->corregirOrientacion($this->reducir($imagen, self::LADO_MINIATURA), $origen);
+        } finally {
+            array_map('unlink', $temporales);
         }
 
-        $origen = $almacen->path($ruta);
-
-        if (($problema = self::problema($origen, exigirMinimo: false)) !== null) {
-            throw new ImagenNoProcesada($problema);
-        }
-
-        if ($simular) {
-            return 'procesada';
-        }
-
-        $imagen = @imagecreatefromstring((string) $almacen->get($ruta));
-
-        if ($imagen === false) {
-            throw new ImagenNoProcesada(self::MENSAJE_INVALIDA);
-        }
-
-        $miniatura = $this->corregirOrientacion($this->reducir($imagen, self::LADO_MINIATURA), $origen);
         $contenido = $this->codificar($miniatura, pathinfo($rutaMiniatura, PATHINFO_EXTENSION));
         imagedestroy($miniatura);
 

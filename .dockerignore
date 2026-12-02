@@ -1,0 +1,22 @@
+# Lo que NO entra en la imagen del servidor.
+.git
+.github
+.claude
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+docs
+tests
+# Datos reales (fotos, actas, respaldos de la base): viven en Supabase y Neon, nunca en la imagen.
+storage/app
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+storage/pail
+bootstrap/cache/*.php
+*.log

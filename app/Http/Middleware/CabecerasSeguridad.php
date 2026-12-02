@@ -43,6 +43,7 @@ class CabecerasSeguridad
         $nonce = Vite::cspNonce();
         $vite = $this->origenViteDesarrollo();
         $viteWs = $vite ? preg_replace('/^http/', 'ws', $vite) : '';
+        $almacen = $this->origenAlmacenNube();
 
         // Alpine.js (estándar) necesita 'unsafe-eval' para evaluar sus expresiones.
         return implode('; ', [
@@ -50,13 +51,28 @@ class CabecerasSeguridad
             "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval' {$vite}",
             "style-src 'self' 'unsafe-inline' {$vite}",
             "font-src 'self' data:",
-            "img-src 'self' data: blob:",
+            "img-src 'self' data: blob: {$almacen}",
+            "media-src 'self' {$almacen}",
             "connect-src 'self' {$vite} {$viteWs}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
         ]);
+    }
+
+    /**
+     * Con ALMACEN_NUBE=true las fotos y videos de mascotas se muestran desde Supabase (config/filesystems.php).
+     */
+    private function origenAlmacenNube(): string
+    {
+        if (config('filesystems.disks.public.driver') !== 's3') {
+            return '';
+        }
+
+        $partes = parse_url((string) config('filesystems.disks.public.url'));
+
+        return isset($partes['scheme'], $partes['host']) ? $partes['scheme'].'://'.$partes['host'] : '';
     }
 
     /**

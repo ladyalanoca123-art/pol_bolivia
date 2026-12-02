@@ -1,5 +1,29 @@
 <?php
 
+/*
+ * Almacenamiento en la nube (Supabase Storage, compatible con S3), para el sistema publicado en internet.
+ * Con ALMACEN_NUBE=true los discos «public» (fotos de mascotas) y «local» (evidencias de compromiso, fotos
+ * de visitas) dejan de usar la carpeta storage/app y se guardan en dos buckets de Supabase:
+ * - SUPABASE_BUCKET_PUBLICO: bucket público; ALMACEN_URL_PUBLICA es su dirección pública
+ *   (https://<proyecto>.supabase.co/storage/v1/object/public/<bucket>).
+ * - SUPABASE_BUCKET_PRIVADO: bucket privado; sus archivos solo los entrega el sistema a quien tiene permiso.
+ * Credenciales S3 de Supabase: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION y AWS_ENDPOINT.
+ */
+$almacenNube = filter_var(env('ALMACEN_NUBE', false), FILTER_VALIDATE_BOOL);
+
+$discoNube = fn (string $bucket, ?string $url = null): array => [
+    'driver' => 's3',
+    'key' => env('AWS_ACCESS_KEY_ID'),
+    'secret' => env('AWS_SECRET_ACCESS_KEY'),
+    'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+    'bucket' => $bucket,
+    'url' => $url ? rtrim($url, '/') : null,
+    'endpoint' => env('AWS_ENDPOINT'),
+    'use_path_style_endpoint' => true,
+    'throw' => false,
+    'report' => false,
+];
+
 return [
 
     /*
@@ -30,7 +54,7 @@ return [
 
     'disks' => [
 
-        'local' => [
+        'local' => $almacenNube ? $discoNube(env('SUPABASE_BUCKET_PRIVADO', 'pol-privado')) : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
@@ -38,7 +62,7 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => $almacenNube ? $discoNube(env('SUPABASE_BUCKET_PUBLICO', 'pol-publico'), env('ALMACEN_URL_PUBLICA')) : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',

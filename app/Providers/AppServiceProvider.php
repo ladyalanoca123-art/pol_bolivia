@@ -10,10 +10,13 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
         $this->configurarLimitesDePeticiones();
         $this->configurarReglasDeContrasena();
         $this->registrarEventosDeSeguridad();
+
+        // Correo por la API de Brevo (MAIL_MAILER=brevo): Render gratis bloquea el SMTP de Gmail.
+        Mail::extend('brevo', fn () => (new BrevoTransportFactory)->create(
+            new Dsn('brevo+api', 'default', (string) config('services.brevo.key'))
+        ));
 
         // En producción todos los enlaces generados usan HTTPS.
         if ($this->app->isProduction()) {
