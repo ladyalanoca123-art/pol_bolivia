@@ -20,7 +20,7 @@ class MiEspacioController extends Controller
         $fotos = fn ($query) => $query->where('tipo', 'foto')->orderByDesc('es_principal')->orderBy('orden');
 
         $solicitudes = $usuario->solicitudesAdopcion()
-            ->with(['mascota.fotos' => $fotos])
+            ->with(['mascota.fotos' => $fotos, 'seguimiento:id,solicitud_id,estado', 'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado'])
             ->latest()->limit(3)->get();
         $solicitudesActivas = $usuario->solicitudesAdopcion()->whereIn('estado', SolicitudAdopcion::ESTADOS_ACTIVOS)->count();
         $postulacion = $usuario->postulacionesVoluntariado()->latest()->first();

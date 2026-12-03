@@ -30,7 +30,6 @@
     @else
         <ul class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             @foreach ($solicitudes as $solicitud)
-                @php($etapa = $solicitud->etapaAlcanzada())
                 <li>
                     <a href="{{ route('solicitudes-adopcion.show', $solicitud) }}" class="flex h-full gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 sm:p-5">
                         <x-foto-mascota :mascota="$solicitud->mascota" class="h-20 w-20 rounded-xl" />
@@ -42,12 +41,11 @@
                             </div>
                             <p class="mt-1 text-sm text-slate-600">{{ $solicitud->queSigue() }}</p>
                             <p class="mt-1 text-xs text-slate-400">Enviada el {{ $solicitud->created_at->format('d/m/Y') }}</p>
-                            <div class="mt-auto flex items-center gap-1.5 pt-3" aria-label="Etapa {{ $etapa }} de 4">
-                                @for ($i = 1; $i <= 4; $i++)
-                                    <span class="h-1.5 flex-1 rounded-full {{ $i <= $etapa ? ($solicitud->terminoSinAdopcion() && $i === $etapa ? 'bg-slate-400' : 'bg-blue-950') : 'bg-slate-200' }}"></span>
-                                @endfor
-                                <span class="ms-2 whitespace-nowrap text-sm font-semibold text-blue-800">Ver detalle <span aria-hidden="true">›</span></span>
-                            </div>
+                            {{-- Barra de 4 etapas con su nombre debajo (x-etapas-solicitud, igual que en «Mi espacio»). --}}
+                            <x-etapas-solicitud :solicitud="$solicitud" class="mt-auto pt-3" />
+                            {{-- Adopción concretada: sus visitas con ✓, a la vista. --}}
+                            <x-visitas-solicitud :solicitud="$solicitud" class="mt-3" />
+                            <span class="mt-2 self-end whitespace-nowrap text-sm font-semibold text-blue-800">Ver detalle <span aria-hidden="true">›</span></span>
                         </div>
                     </a>
                 </li>
