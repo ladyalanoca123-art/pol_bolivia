@@ -83,7 +83,7 @@
 
                     <div class="mt-8 rounded-2xl bg-sky-50 p-5">
                         <h2 class="text-sm font-bold text-blue-950">Así funciona la adopción</h2>
-                        <x-pasos-adopcion compacto class="mt-4" />
+                        <x-pasos-adopcion compacto :nombre="$mascota->nombre" class="mt-4" />
                     </div>
                 </div>
             </div>

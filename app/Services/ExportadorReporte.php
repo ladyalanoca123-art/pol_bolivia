@@ -115,6 +115,18 @@ class ExportadorReporte
                 'total' => $datos['atencion'][$clave]['total'],
                 'filas' => array_map(fn (array $f) => $this->filaAtencion($clave, $f), $datos['atencion'][$clave]['filas']),
             ])->values()->all(),
+            // Solicitudes de cada mascota (totales históricos; con período, también las recibidas en él).
+            'solicitudesPorMascota' => array_map(fn (array $m) => [
+                'nombre' => $m['nombre'],
+                'especie' => self::ESPECIES[$m['especie']] ?? $m['especie'],
+                'estado' => Mascota::ESTADOS_LEGIBLES[$m['estado']] ?? $m['estado'],
+                'total' => $m['total'],
+                'en_curso' => $m['en_curso'],
+                'concretadas' => $m['concretadas'],
+                'sin_adopcion' => $m['sin_adopcion'],
+                // «Nombre (estado de su solicitud, fecha)», de la solicitud más antigua a la más reciente.
+                'solicitantes' => array_map(fn (array $p) => $p['nombre'].' ('.mb_strtolower(SolicitudAdopcion::ESTADOS_LEGIBLES[$p['estado']] ?? $p['estado']).', '.$p['fecha'].')', $m['solicitantes'] ?? []),
+            ], $datos['solicitudesPorMascota'] ?? []),
         ];
     }
 
@@ -167,10 +179,16 @@ class ExportadorReporte
         $alcanceActual = self::ETIQUETA_ACTUAL.' (todos los registros).';
 
         $this->hojaRegistros($libro, 'Mascotas', $s, $alcanceActual,
-            ['Nombre', 'Especie', 'Sexo', 'Tamaño', 'Edad', 'Estado', 'Fecha de registro', 'Días esperando hogar'],
+            [
+                'Nombre', 'Especie', 'Sexo', 'Tamaño', 'Edad', 'Estado', 'Fecha de registro', 'Días esperando hogar',
+                'Solicitudes (total)', ...($s['conPeriodo'] ? ['Solicitudes en el período'] : []), 'Solicitudes en curso', 'Adopción concretada', 'Solicitudes sin adopción', $s['conPeriodo'] ? 'Quiénes la solicitaron en el período' : 'Quiénes la solicitaron',
+            ],
             array_map(fn ($m) => [
                 $m['nombre'], self::ESPECIES[$m['especie']] ?? $m['especie'], self::SEXOS[$m['sexo']] ?? $m['sexo'], self::TAMANOS[$m['tamano']] ?? $m['tamano'],
                 $this->edad((int) $m['edad'], (string) $m['edad_en']), Mascota::ESTADOS_LEGIBLES[$m['estado']] ?? $m['estado'], $m['registrada'], $m['dias_esperando'] === null ? null : (int) $m['dias_esperando'],
+                (int) ($m['solicitudes'] ?? 0), ...($s['conPeriodo'] ? [(int) ($m['solicitudes_en_periodo'] ?? 0)] : []),
+                (int) ($m['solicitudes_en_curso'] ?? 0), (int) ($m['solicitudes_concretadas'] ?? 0), (int) ($m['solicitudes_sin_adopcion'] ?? 0),
+                $m['solicitantes'] ?? '—',
             ], $r['mascotas']), [6], 'No hay mascotas registradas.');
 
         $this->hojaRegistros($libro, 'Solicitudes', $s, $alcancePeriodo,

@@ -98,6 +98,15 @@ class SolicitudAdopcion extends Model
         };
     }
 
+    /**
+     * Adopción completa: concretada y con el seguimiento cerrado (2 visitas registradas y nada pendiente).
+     * Solo estas tienen historial (Admin\HistorialAdopcionController).
+     */
+    public function adopcionCompleta(): bool
+    {
+        return $this->estado === 'aceptada' && $this->seguimiento?->estado === 'cerrado';
+    }
+
     public function estaActiva(): bool
     {
         return in_array($this->estado, self::ESTADOS_ACTIVOS, true);

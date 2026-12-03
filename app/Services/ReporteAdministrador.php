@@ -327,6 +327,47 @@ class ReporteAdministrador
     }
 
     /**
+     * Solicitudes de adopción de cada mascota (todas las mascotas, incluso sin solicitudes), de la más solicitada
+     * a la menos. Sin período: todas las que recibió (histórico). Con período: solo las recibidas en él
+     * (created_at), con sus solicitantes. Los estados son los actuales de cada solicitud. En curso: recibida,
+     * en evaluación o reservada. Sin adopción: rechazada, cancelada, cerrada al adoptarse la mascota con otra
+     * familia o entrega no concretada.
+     *
+     * @return array<int, array{id: int, nombre: string, especie: string, estado: string, total: int, en_curso: int, concretadas: int, sin_adopcion: int, solicitantes: array<int, array{nombre: string, estado: string, fecha: string}>}>
+     */
+    public function solicitudesPorMascota(?PeriodoReporte $periodo = null): array
+    {
+        $enPeriodo = $periodo === null ? '' : ' and s.created_at >= ?::timestamptz and s.created_at < ?::timestamptz';
+        $zona = PeriodoReporte::ZONA;
+
+        return array_map(fn ($f) => [
+            'id' => (int) $f->id,
+            'nombre' => $f->nombre,
+            'especie' => $f->especie,
+            'estado' => $f->estado,
+            'total' => (int) $f->total,
+            'en_curso' => (int) $f->en_curso,
+            'concretadas' => (int) $f->concretadas,
+            'sin_adopcion' => (int) $f->sin_adopcion,
+            // Quiénes la solicitaron, de la solicitud más antigua a la más reciente: nombre, estado y fecha (solo nombres).
+            'solicitantes' => array_map(fn (array $p) => ['nombre' => $p['nombre'], 'estado' => $p['estado'], 'fecha' => $p['fecha']], json_decode((string) $f->solicitantes, true) ?: []),
+        ], DB::select(
+            "select m.id, m.nombre, m.especie, m.estado,
+                    coalesce(json_agg(json_build_object('nombre', trim(u.nombres || ' ' || coalesce(u.apellidos, '')), 'estado', s.estado,
+                        'fecha', to_char((s.created_at at time zone '{$zona}')::date, 'DD/MM/YYYY'))
+                        order by s.created_at, s.id) filter (where s.id is not null), '[]') as solicitantes,
+                    count(s.id) as total,
+                    count(s.id) filter (where s.estado in ('pendiente', 'en_espera', 'aprobada')) as en_curso,
+                    count(s.id) filter (where s.estado = 'aceptada') as concretadas,
+                    count(s.id) filter (where s.estado in ('rechazada', 'cancelada', 'cerrada', 'no_concretada')) as sin_adopcion
+             from mascotas m left join solicitudes_adopcion s on s.mascota_id = m.id{$enPeriodo} left join usuarios u on u.id = s.solicitante_id
+             group by m.id, m.nombre, m.especie, m.estado
+             order by count(s.id) desc, m.nombre, m.id",
+            $periodo === null ? [] : self::limites($periodo)
+        ));
+    }
+
+    /**
      * Registros para las hojas de consulta del Excel. Solicitudes, seguimientos e incidencias: los creados en
      * el período (todos sin período). Mascotas y voluntarios: el estado actual completo (son inventario).
      * Solo nombres: sin teléfonos, correos, documentos ni direcciones.
@@ -346,8 +387,15 @@ class ReporteAdministrador
         return [
             'mascotas' => $filas(
                 "select m.nombre, m.especie, m.sexo, m.tamano, m.edad, m.edad_en, m.estado, {$fecha('m.created_at')} as registrada,
-                        case when m.estado = 'disponible' then (?::date - {$fecha('m.created_at')}) end as dias_esperando
-                 from mascotas m order by case m.estado when 'disponible' then 1 when 'reservada' then 2 else 3 end, m.created_at, m.id", [$hoy]),
+                        case when m.estado = 'disponible' then (?::date - {$fecha('m.created_at')}) end as dias_esperando,
+                        (select count(*) from solicitudes_adopcion s where s.mascota_id = m.id) as solicitudes,
+                        (select string_agg(trim(u.nombres || ' ' || coalesce(u.apellidos, '')), '; ' order by s.created_at, s.id)
+                           from solicitudes_adopcion s join usuarios u on u.id = s.solicitante_id where s.mascota_id = m.id".$enPeriodo('s.created_at').") as solicitantes,
+                        (select count(*) from solicitudes_adopcion s where s.mascota_id = m.id and s.estado in ('pendiente', 'en_espera', 'aprobada')) as solicitudes_en_curso,
+                        (select count(*) from solicitudes_adopcion s where s.mascota_id = m.id and s.estado = 'aceptada') as solicitudes_concretadas,
+                        (select count(*) from solicitudes_adopcion s where s.mascota_id = m.id and s.estado in ('rechazada', 'cancelada', 'cerrada', 'no_concretada')) as solicitudes_sin_adopcion,
+                        ".($periodo === null ? 'null::int' : '(select count(*) from solicitudes_adopcion s where s.mascota_id = m.id and s.created_at >= ?::timestamptz and s.created_at < ?::timestamptz)')." as solicitudes_en_periodo
+                 from mascotas m order by case m.estado when 'disponible' then 1 when 'reservada' then 2 else 3 end, m.created_at, m.id", [$hoy, ...$enlaces, ...$enlaces]),
             'solicitudes' => $filas(
                 "select s.id, s.numero_acta, {$persona('u')} as solicitante, m.nombre as mascota, s.estado, s.nivel_alerta,
                         {$fecha('s.created_at')} as fecha_solicitud, {$fecha('s.resuelta_at')} as fecha_resolucion,

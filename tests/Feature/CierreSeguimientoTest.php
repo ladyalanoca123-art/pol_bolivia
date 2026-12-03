@@ -81,7 +81,7 @@ class CierreSeguimientoTest extends TestCase
             ->assertSee(route('admin.seguimientos.close', $seguimiento), false);
 
         $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento))
-            ->assertRedirect()->assertSessionHas('status', 'El seguimiento fue cerrado.');
+            ->assertRedirect()->assertSessionHas('status', 'El seguimiento de '.$seguimiento->solicitud->mascota->nombre.' fue cerrado. La adopción quedó completa.');
         $this->assertSame('cerrado', $seguimiento->refresh()->estado);
     }
 

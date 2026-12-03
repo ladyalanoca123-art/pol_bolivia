@@ -193,6 +193,9 @@
             </div>
         </details>
 
+        {{-- Cuántas solicitudes de adopción tiene cada mascota (también en el PDF y el Excel). --}}
+        @include('admin.reportes.partials.solicitudes-por-mascota')
+
     @else
         @include('admin.reportes.partials.lista-categoria')
     @endif

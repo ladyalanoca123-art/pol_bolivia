@@ -7,6 +7,8 @@
     // Secciones del menú: App\Support\MenuAdministracion (también las usa la ruta de navegación de la barra superior).
     $grupos = \App\Support\MenuAdministracion::grupos();
     $usuario = auth()->user();
+    // Números de aviso junto a una opción del menú: seguimientos que ya se pueden cerrar.
+    $contadoresMenu = ['admin.seguimientos.index' => \App\Models\SeguimientoAdopcion::query()->listosParaCerrar()->count()];
 @endphp
 <aside x-data="{ open: false }" @admin-menu-toggle.window="open = !open" @keydown.escape.window="open = false" class="z-40">
     <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" @click="open = false" aria-hidden="true"></div>
@@ -45,6 +47,10 @@
                                    ])>
                                     <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icono }}" /></svg>
                                     <span class="truncate">{{ $texto }}</span>
+                                    @if (($contadoresMenu[$ruta] ?? 0) > 0)
+                                        <span class="ms-auto inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-red-600 px-1.5 text-[13px] font-bold leading-none text-white"
+                                              title="{{ $contadoresMenu[$ruta] === 1 ? '1 seguimiento listo para cerrar' : $contadoresMenu[$ruta].' seguimientos listos para cerrar' }}">{{ $contadoresMenu[$ruta] }}<span class="sr-only"> {{ $contadoresMenu[$ruta] === 1 ? 'listo para cerrar' : 'listos para cerrar' }}</span></span>
+                                    @endif
                                 </a>
                             </li>
                         @endforeach

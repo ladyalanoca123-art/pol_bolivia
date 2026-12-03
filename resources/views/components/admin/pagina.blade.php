@@ -42,6 +42,10 @@
                 <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
                     <span>{{ session('status') }}</span>
+                    {{-- Enlace opcional para seguir (p. ej. «Ver historial de la adopción» al cerrar un seguimiento). --}}
+                    @if (is_array(session('enlace')) && isset(session('enlace')['url'], session('enlace')['texto']))
+                        <a href="{{ session('enlace')['url'] }}" class="ms-auto shrink-0 font-semibold text-emerald-800 underline hover:text-emerald-950">{{ session('enlace')['texto'] }}</a>
+                    @endif
                 </div>
             @endif
             @if (session('warning'))

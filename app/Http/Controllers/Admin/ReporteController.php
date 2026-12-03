@@ -17,6 +17,7 @@ use App\Services\ReporteAdministrador;
 use App\Support\PeriodoReporte;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -78,10 +79,35 @@ class ReporteController extends Controller
                 ->with(['solicitud:id,solicitante_id,mascota_id', 'solicitud.mascota:id,nombre', 'solicitud.solicitante:id,nombres,apellidos', 'voluntario:id,nombres,apellidos'])
                 ->withCount(['visitas', 'incidencias as incidencias_pendientes_count' => fn ($q) => $q->where('estado', '<>', 'atendida')]),
             'voluntariado' => $base->with(['usuario:id,nombres,apellidos', 'voluntario:id,postulacion_id,estado']),
+            // Cuántas solicitudes de adopción tiene cada mascota (todas, no solo las del período).
+            'mascotas' => $base->withCount('solicitudesAdopcion'),
             default => $base,
         };
 
         return [$lista->latest()->paginate(25)->withQueryString(), $desglose];
+    }
+
+    /**
+     * Ficha de reporte de una mascota (botón «Ver» de Reportes › Mascotas): sus fotos y todas las solicitudes de
+     * adopción que recibió, con quién la pidió, cuándo y en qué estado está cada una. Solo lectura.
+     */
+    public function mascota(Request $request, Mascota $mascota): View
+    {
+        $mascota->load('fotos');
+        $solicitudes = $mascota->solicitudesAdopcion()
+            ->with(['solicitante:id,nombres,apellidos', 'seguimiento:id,solicitud_id,estado'])
+            ->latest()->orderByDesc('id')
+            ->get();
+
+        return view('admin.reportes.mascota', [
+            'mascota' => $mascota,
+            'solicitudes' => $solicitudes,
+            // Vuelve a la misma pestaña y período desde los que se abrió.
+            'volver' => route('admin.reportes.index', array_filter([
+                'categoria' => 'mascotas',
+                ...$request->only(['periodo', 'fecha_inicio', 'fecha_fin', 'page']),
+            ], fn ($v) => is_string($v) && $v !== '')),
+        ]);
     }
 
     /** Pestañas de la pantalla de reportes. */
@@ -164,6 +190,8 @@ class ReporteController extends Controller
             'evolucionMensual' => $reportes->evolucionMensual(),
             'disponibles' => $reportes->mascotasDisponibles(),
             'esperanMasTiempo' => $reportes->esperanMasTiempo(),
+            // Solicitudes de cada mascota (totales históricos y, con período, las recibidas en él).
+            'solicitudesPorMascota' => $reportes->solicitudesPorMascota($periodoReporte),
             // Lo que requiere atención (estado actual): lo usan el PDF y el Excel.
             'atencion' => $reportes->atencion(),
             'mascotasPorEstado' => $mascotasPorEstado,

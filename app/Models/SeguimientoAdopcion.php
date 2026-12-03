@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraAuditoria;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +47,18 @@ class SeguimientoAdopcion extends Model
     public function incidencias(): HasMany
     {
         return $this->hasMany(Incidencia::class, 'seguimiento_id');
+    }
+
+    /**
+     * Seguimientos activos que el administrador ya puede cerrar: las mismas condiciones que pendientesParaCerrar()
+     * (2 visitas terminadas, ninguna programada y ninguna incidencia sin atender). Cerrar sigue siendo del administrador.
+     */
+    public function scopeListosParaCerrar(Builder $consulta): Builder
+    {
+        return $consulta->where('estado', 'activo')
+            ->whereHas('visitas', fn (Builder $v) => $v->whereIn('estado', ['realizada', 'no_asistio']), '>=', 2)
+            ->whereDoesntHave('visitas', fn (Builder $v) => $v->where('estado', 'programada'))
+            ->whereDoesntHave('incidencias', fn (Builder $i) => $i->where('estado', '<>', 'atendida'));
     }
 
     /**
