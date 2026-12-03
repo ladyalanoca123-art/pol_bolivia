@@ -9,6 +9,7 @@ use App\Services\EvaluadorSolicitudAdopcion;
 use App\Support\CuestionarioAdopcion as C;
 use App\Support\ErrorBaseDatos;
 use Illuminate\Database\QueryException;
+use App\Support\FechasSeguimientoAdopcion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -107,7 +108,10 @@ class SolicitudAdopcionController extends Controller
             ->with(['mascota.fotos' => fn ($query) => $query
                 ->where('tipo', 'foto')
                 ->orderByDesc('es_principal')
-                ->orderBy('orden')])
+                ->orderBy('orden'),
+                // Visitas de seguimiento de las adopciones concretadas (solo estado y fechas).
+                'seguimiento:id,solicitud_id,estado',
+                'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado'])
             ->latest()
             ->paginate(15);
 
@@ -118,9 +122,19 @@ class SolicitudAdopcionController extends Controller
     {
         abort_unless($solicitud->solicitante_id === auth()->id(), 404);
 
-        $solicitud->load(['mascota.fotos' => fn ($query) => $query->where('tipo', 'foto')->orderByDesc('es_principal')->orderBy('orden')]);
+        $solicitud->load([
+            'mascota.fotos' => fn ($query) => $query->where('tipo', 'foto')->orderByDesc('es_principal')->orderBy('orden'),
+            // Para el aviso de visitas: solo estado y fechas (nada de lo que anota el voluntario).
+            'seguimiento:id,solicitud_id,estado',
+            'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado',
+        ]);
 
-        return view('solicitudes-adopcion.show', compact('solicitud'));
+        // Fechas aproximadas de las 2 visitas, contadas desde la entrega (App\Support\FechasSeguimientoAdopcion).
+        $visitasSugeridas = $solicitud->estado === 'aceptada' && $solicitud->entregada_at
+            ? FechasSeguimientoAdopcion::sugeridas($solicitud->entregada_at->timezone('America/La_Paz'))
+            : [];
+
+        return view('solicitudes-adopcion.show', compact('solicitud', 'visitasSugeridas'));
     }
 
     /** El solicitante cancela su solicitud en trámite. Si estaba aprobada, PostgreSQL libera la mascota. */

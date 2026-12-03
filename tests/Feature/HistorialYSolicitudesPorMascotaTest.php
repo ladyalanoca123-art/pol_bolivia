@@ -191,6 +191,32 @@ class HistorialYSolicitudesPorMascotaTest extends TestCase
             ->assertOk()->assertSee('Seguimiento cerrado: adopción completada');
     }
 
+    // ---------- 4. El ciudadano ve sus visitas de seguimiento ----------
+
+    public function test_la_familia_ve_las_fechas_aproximadas_y_el_check_de_las_visitas(): void
+    {
+        $seguimiento = $this->seguimientoConVisitas('Bongo', ['realizada']);
+        $solicitud = $seguimiento->solicitud;
+
+        $this->actingAs($solicitud->solicitante)->get(route('solicitudes-adopcion.show', $solicitud))
+            ->assertOk()
+            ->assertSee('Visitas de seguimiento')
+            ->assertSee('realizada')
+            ->assertSee('aproximadamente entre el')
+            ->assertSee('unos 90 días después de la entrega')
+            // Nada de lo interno del voluntario.
+            ->assertDontSee('Cuestionario de visita');
+
+        // En las tarjetas (Mis solicitudes y Mi espacio): etapas, la visita hecha con ✓ y la siguiente aproximada.
+        foreach ([route('solicitudes-adopcion.index'), route('inicio')] as $url) {
+            $this->actingAs($solicitud->solicitante)->get($url)
+                ->assertOk()
+                ->assertSeeInOrder(['Recibida', 'En evaluación', 'Reservada', 'Concretada'])
+                ->assertSee('Visita 1')->assertSee('realizada ·', false)
+                ->assertSee('Visita 2')->assertSee('aprox.');
+        }
+    }
+
     private function seguimientoConVisitas(string $nombre, array $estados): SeguimientoAdopcion
     {
         $solicitud = $this->solicitud($this->mascota($nombre), 'Familia '.$nombre);

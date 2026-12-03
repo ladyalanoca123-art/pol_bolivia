@@ -42,6 +42,52 @@
             </div>
         </div>
 
+        {{-- Adopción concretada: las 2 visitas de seguimiento, con sus fechas aproximadas y ✓ cuando ya se hicieron. --}}
+        @if ($visitasSugeridas !== [])
+            @php
+                $seguimiento = $solicitud->seguimiento;
+                $visitas = $seguimiento?->visitas ?? collect();
+                $realizadas = $visitas->where('estado', 'realizada')->sortBy('fecha_realizada')->values();
+                $programada = $visitas->where('estado', 'programada')->sortBy('fecha_programada')->first();
+                $fecha = fn (string $f) => \Illuminate\Support\Carbon::parse($f)->translatedFormat('j \d\e F');
+            @endphp
+            <section class="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-4 sm:p-5" aria-labelledby="titulo-visitas">
+                <h2 id="titulo-visitas" class="text-base font-bold text-blue-950">Visitas de seguimiento</h2>
+                <p class="mt-1 text-sm text-slate-700">
+                    @if ($seguimiento?->estado === 'cerrado')
+                        ¡El seguimiento terminó! Gracias por cuidar a {{ $solicitud->mascota->nombre }}.
+                    @else
+                        Un voluntario de la fundación visitará a {{ $solicitud->mascota->nombre }} 2 veces y te escribirá por WhatsApp para coordinar el día.
+                    @endif
+                </p>
+                <ul class="mt-3 space-y-2">
+                    @foreach ($visitasSugeridas as $numero => $sugerida)
+                        @php
+                            $hecha = $realizadas->get($numero - 1);
+                            $esLaSiguiente = $numero === $realizadas->count() + 1;
+                        @endphp
+                        <li class="flex items-start gap-3 rounded-lg bg-white px-3 py-2.5 text-sm ring-1 ring-sky-100">
+                            @if ($hecha)
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+                                <p><span class="font-semibold text-blue-950">Visita {{ $numero }}:</span> <span class="font-semibold text-emerald-700">realizada</span> el {{ $hecha->fecha_realizada->timezone('America/La_Paz')->translatedFormat('j \d\e F \d\e Y') }}.</p>
+                            @else
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-sky-300 bg-white text-xs font-bold text-sky-800" aria-hidden="true">{{ $numero }}</span>
+                                <p>
+                                    <span class="font-semibold text-blue-950">Visita {{ $numero }}:</span>
+                                    @if ($esLaSiguiente && $programada)
+                                        programada para el <span class="font-semibold">{{ $programada->fecha_programada->translatedFormat('j \d\e F \d\e Y') }}</span>.
+                                    @else
+                                        aproximadamente entre el <span class="font-semibold">{{ $fecha($sugerida['desde']) }}</span> y el <span class="font-semibold">{{ $fecha($sugerida['hasta']) }}</span>
+                                        <span class="text-slate-500">(unos {{ $sugerida['dias'] }} días después de la entrega)</span>.
+                                    @endif
+                                </p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <div class="mt-6">
             <h2 class="sr-only">Progreso</h2>
             <x-progreso-solicitud :solicitud="$solicitud" />

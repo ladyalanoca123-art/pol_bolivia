@@ -133,6 +133,9 @@
                                     <x-admin.estado de="solicitud" :valor="$solicitud->estado" />
                                 </div>
                                 <p class="mt-1 text-sm text-slate-600">{{ $solicitud->queSigue() }}</p>
+                                {{-- En qué etapa va, a la vista, sin entrar al detalle. --}}
+                                <x-etapas-solicitud :solicitud="$solicitud" class="mt-3 max-w-xl" />
+                                <x-visitas-solicitud :solicitud="$solicitud" class="mt-3 max-w-xl" />
                             </div>
                             <span class="mt-3 shrink-0 text-slate-300" aria-hidden="true">›</span>
                         </a>
