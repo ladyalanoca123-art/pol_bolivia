@@ -116,7 +116,8 @@ class ReporteManagementTest extends TestCase
 
         $ver = fn (string $categoria) => $this->actingAs($administrator)->get(route('admin.reportes.index', ['categoria' => $categoria]))->assertOk();
 
-        $ver('mascotas')->assertSee($available->nombre)->assertSee('Disponible')->assertSee(route('admin.mascotas.show', $available), false);
+        // En Mascotas, «Ver» abre la ficha de reporte (fotos y quiénes la solicitaron).
+        $ver('mascotas')->assertSee($available->nombre)->assertSee('Disponible')->assertSee(route('admin.reportes.mascota', $available), false);
         $ver('solicitudes')->assertSee('Adopción realizada')->assertSee(route('admin.solicitudes-adopcion.show', $accepted), false);
         $ver('seguimientos')->assertSee($accepted->mascota->nombre)->assertSee('Sin asignar')->assertSee(route('admin.seguimientos.show', $seguimiento), false);
         $ver('voluntariado')->assertSee('Postulanteuno')->assertSee('Por revisar')->assertSee(route('admin.postulaciones-voluntariado.show', $postulacion), false);

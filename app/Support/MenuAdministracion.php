@@ -25,6 +25,7 @@ final class MenuAdministracion
                 ['admin.solicitudes-adopcion.index', 'Solicitudes', 'admin.solicitudes-adopcion.*', 'M9 12h6M9 16h6M8.25 3.75h7.5l3.75 3.75v12a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V4.5a.75.75 0 0 1 .75-.75h3Z'],
                 ['admin.mascotas.index', 'Mascotas', 'admin.mascotas.*', 'M12 20.25s-7.5-4.2-7.5-10.1A4.15 4.15 0 0 1 12 7.6a4.15 4.15 0 0 1 7.5 2.55c0 5.9-7.5 10.1-7.5 10.1Z'],
                 ['admin.seguimientos.index', 'Seguimientos', 'admin.seguimientos.*', 'M8.25 3v2.25M15.75 3v2.25M3.75 9h16.5M5.25 5.25h13.5a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-12a1.5 1.5 0 0 1 1.5-1.5ZM9 14.25l2.25 2.25L15 12.75'],
+                ['admin.historial-adopciones.index', 'Historial de adopciones', 'admin.historial-adopciones.*', 'M12 6.75V12l3.75 2.25M3.75 12a8.25 8.25 0 1 0 2.42-5.83M3.75 4.5v3.75H7.5'],
             ],
             'Voluntariado' => [
                 ['admin.postulaciones-voluntariado.index', 'Postulaciones', 'admin.postulaciones-voluntariado.*', 'M9 4.5H7.5A1.5 1.5 0 0 0 6 6v13.5A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15M9 4.5A1.5 1.5 0 0 0 10.5 6h3A1.5 1.5 0 0 0 15 4.5M9 4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5M9.75 13.5l1.5 1.5 3-3'],

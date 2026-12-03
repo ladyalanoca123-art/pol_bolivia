@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccesoSolicitudAdopcionController;
 use App\Http\Controllers\Admin\AuditoriaController;
+use App\Http\Controllers\Admin\HistorialAdopcionController;
 use App\Http\Controllers\Admin\IncidenciaController;
 use App\Http\Controllers\Admin\MascotaController;
 use App\Http\Controllers\Admin\PanelPrincipalController;
@@ -162,6 +163,16 @@ Route::middleware(['auth', 'verified', 'role:administrador'])
         Route::delete('/mascotas/{mascota}/fotos/{foto}', [MascotaController::class, 'destroyPhoto'])
             ->name('mascotas.fotos.destroy');
 
+        // Historial de cada adopción concretada (solo lectura).
+        Route::get('/historial-adopciones', [HistorialAdopcionController::class, 'index'])
+            ->name('historial-adopciones.index');
+
+        Route::get('/historial-adopciones/{solicitud}', [HistorialAdopcionController::class, 'show'])
+            ->name('historial-adopciones.show');
+
+        Route::get('/historial-adopciones/{solicitud}/pdf', [HistorialAdopcionController::class, 'pdf'])
+            ->name('historial-adopciones.pdf');
+
         Route::get('/solicitudes-adopcion', [AdminSolicitudAdopcionController::class, 'index'])
             ->name('solicitudes-adopcion.index');
 
@@ -213,6 +224,7 @@ Route::middleware(['auth', 'verified', 'role:administrador'])
 
         Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
         Route::get('/reportes/pdf', [ReporteController::class, 'pdf'])->name('reportes.pdf');
+        Route::get('/reportes/mascotas/{mascota}', [ReporteController::class, 'mascota'])->name('reportes.mascota');
         Route::get('/reportes/excel', [ReporteController::class, 'excel'])->name('reportes.excel');
 
         Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');

@@ -28,7 +28,9 @@ class SeguimientoAdopcionController extends Controller
         $seguimientos = SeguimientoAdopcion::query()
             ->with(['solicitud.mascota.fotos', 'solicitud.solicitante', 'voluntario'])
             ->withCount(['visitas', 'incidencias as incidencias_pendientes_count' => fn ($consulta) => $consulta->where('estado', '<>', 'atendida')])
-            ->when($filters['estado'] ?? null, fn ($consulta, string $estado) => $consulta->where('estado', $estado))
+            ->when($filters['estado'] ?? null, fn ($consulta, string $estado) => $estado === 'listos'
+                ? $consulta->listosParaCerrar()
+                : $consulta->where('estado', $estado))
             ->when($filters['voluntario'] ?? null, fn ($consulta, $voluntario) => $consulta->where('voluntario_id', (int) $voluntario))
             ->when($filters['buscar'] ?? null, function ($consulta, string $buscar): void {
                 $consulta->whereHas('solicitud', fn ($solicitud) => $solicitud
@@ -42,7 +44,10 @@ class SeguimientoAdopcionController extends Controller
         // Voluntarios para el filtro (también los inactivos, porque pueden tener seguimientos antiguos).
         $voluntarios = User::query()->where('rol', 'voluntario')->orderBy('nombres')->orderBy('apellidos')->get(['id', 'nombres', 'apellidos']);
 
-        return view('admin.seguimientos.index', compact('seguimientos', 'filters', 'voluntarios'));
+        // Los que ya se pueden cerrar: su número va en la pestaña «Listos para cerrar» y cada uno lleva su etiqueta.
+        $idsListos = SeguimientoAdopcion::query()->listosParaCerrar()->pluck('id')->all();
+
+        return view('admin.seguimientos.index', compact('seguimientos', 'filters', 'voluntarios', 'idsListos'));
     }
 
     public function show(SeguimientoAdopcion $seguimiento): View
@@ -123,6 +128,10 @@ class SeguimientoAdopcionController extends Controller
             return back()->withErrors(['cierre' => $error]);
         }
 
-        return back()->with('status', 'El seguimiento fue cerrado.');
+        $nombre = $seguimiento->solicitud?->mascota?->nombre;
+
+        return back()
+            ->with('status', $nombre ? "El seguimiento de {$nombre} fue cerrado. La adopción quedó completa." : 'El seguimiento fue cerrado.')
+            ->with('enlace', ['texto' => 'Ver historial de la adopción', 'url' => route('admin.historial-adopciones.show', $seguimiento->solicitud_id)]);
     }
 }

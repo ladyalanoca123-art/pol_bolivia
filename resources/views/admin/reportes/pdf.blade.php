@@ -33,6 +33,11 @@
         .bloque h3 .total { color: #b45309; }
         .bloque .ayuda { color: #64748b; font-size: 7.5pt; margin: 0 0 3pt 0; }
         .alerta h3 .total { color: #b91c1c; }
+        /* Solicitudes por mascota: separación marcada entre mascotas y una fila sí y otra no con fondo suave. */
+        .por-mascota td { border-bottom: 1.2pt solid #64748b; padding-top: 4pt; padding-bottom: 4pt; vertical-align: top; }
+        .por-mascota th { vertical-align: middle; font-size: 7.5pt; }
+        .por-mascota .centro { text-align: center; }
+        .por-mascota tbody tr:nth-child(even) td { background: #f1f5f9; }
         .pie { position: fixed; bottom: -9mm; left: 0; right: 0; font-size: 7pt; color: #94a3b8; text-align: center; }
     </style>
 </head>
@@ -110,7 +115,54 @@
             @endforeach
         </table>
     </div>
-    {{-- 3. Requiere atención (siempre empieza en una página nueva, para que el título no quede solo) --}}
+    {{-- 3. Solicitudes por mascota (empieza en una página nueva). Con período: solo las recibidas en él; sin período: todas. --}}
+    <h2 style="page-break-before: always; margin-top: 0;">{{ $s['conPeriodo'] ? 'Solicitudes recibidas en el período, por mascota' : 'Solicitudes por mascota' }}</h2>
+    @if ($s['conPeriodo'])
+        <span class="etiqueta-alcance alcance-periodo">{{ \App\Services\ExportadorReporte::ETIQUETA_PERIODO }}</span>
+    @else
+        <span class="etiqueta-alcance alcance-actual">{{ \App\Services\ExportadorReporte::ETIQUETA_ACTUAL }}</span>
+    @endif
+    @if ($s['solicitudesPorMascota'] === [])
+        <p class="nota">Todavía no hay mascotas registradas.</p>
+    @else
+        @php
+            // Las que tienen solicitudes van en la tabla; las que no, en una línea al final (ahorra páginas).
+            [$conSolicitudes, $sinSolicitudes] = collect($s['solicitudesPorMascota'])->partition(fn ($m) => $m['total'] > 0);
+        @endphp
+        @if ($conSolicitudes->isEmpty())
+            <p style="margin: 4pt 0 0 0; font-size: 9pt;">{{ $s['conPeriodo'] ? 'Ninguna mascota recibió solicitudes en este período ('.$s['periodo'].').' : 'Todavía no hay solicitudes de adopción.' }}</p>
+        @else
+        <table class="por-mascota">
+            <thead>
+                <tr>
+                    <th style="width: 17%;">Mascota</th><th class="centro" style="width: 8%;">Total</th>
+                    <th class="centro" style="width: 8%;">En curso</th><th class="centro" style="width: 10%;">Concretada</th><th class="centro" style="width: 9%;">Sin adopción</th><th>Quiénes la solicitaron (estado y fecha)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($conSolicitudes as $m)
+                    <tr>
+                        <td style="vertical-align: top;"><strong>{{ $m['nombre'] }}</strong><br><span style="color: #64748b; font-size: 7.5pt; white-space: nowrap;">{{ $m['especie'] }} · {{ $m['estado'] }}</span></td>
+                        <td class="centro"><strong>{{ $m['total'] }}</strong></td>
+                        <td class="centro">{{ $m['en_curso'] }}</td><td class="centro">{{ $m['concretadas'] }}</td><td class="centro">{{ $m['sin_adopcion'] }}</td>
+                        <td style="vertical-align: top; font-size: 8pt;">@foreach ($m['solicitantes'] as $persona){{ $persona }}@if (! $loop->last)<br>@endif @endforeach</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endif
+        @if ($sinSolicitudes->isNotEmpty() && $conSolicitudes->isNotEmpty())
+            @if ($s['conPeriodo'])
+                <p style="margin: 6pt 0 0 0; font-size: 8.5pt;">Las otras {{ $sinSolicitudes->count() }} mascotas no recibieron solicitudes en este período.</p>
+            @else
+                <p style="margin: 6pt 0 0 0; font-size: 8.5pt;"><strong>Sin solicitudes todavía ({{ $sinSolicitudes->count() }}):</strong>
+                    {{ $sinSolicitudes->map(fn ($m) => $m['nombre'].' ('.mb_strtolower($m['especie']).')')->join(', ') }}.</p>
+            @endif
+        @endif
+        <p class="nota">{{ $s['conPeriodo'] ? 'Solicitudes: las recibidas en el período.' : 'Solicitudes: todas las que recibió cada mascota.' }} El estado es el actual de cada solicitud. En curso: recibida, en evaluación o reservada. Sin adopción: rechazada, cancelada, entrega no concretada o cerrada porque la mascota se adoptó con otra familia.</p>
+    @endif
+
+    {{-- 4. Requiere atención (siempre empieza en una página nueva, para que el título no quede solo) --}}
     <h2 style="page-break-before: always; margin-top: 0;">Requiere atención</h2>
     <span class="etiqueta-alcance alcance-actual">{{ \App\Services\ExportadorReporte::ETIQUETA_ACTUAL }}</span>
     @foreach ($s['atencion'] as $a)

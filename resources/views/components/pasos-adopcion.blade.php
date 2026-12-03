@@ -1,14 +1,16 @@
-@props(['compacto' => false])
+@props(['compacto' => false, 'nombre' => null])
 {{--
     Los 4 pasos para adoptar, tal como funciona el sistema: solicitud, evaluación por WhatsApp,
     reserva y entrega, y 2 visitas de seguimiento. compacto: lista vertical para la ficha de una mascota.
+    nombre: el de la mascota de la ficha («Lleva a Rocky a casa», sirve para machos y hembras);
+    sin nombre (página de inicio), una frase neutra.
 --}}
 @php
     $pasos = [
         ['Elige', 'Conoce a las mascotas y revisa su perfil.'],
         ['Envía tu solicitud', 'Crea tu cuenta y responde un cuestionario breve.'],
         ['Te contactamos', 'La fundación revisa tu solicitud y conversa contigo por WhatsApp.'],
-        ['Llévala a casa', 'Coordinamos la entrega y te acompañamos con 2 visitas de seguimiento.'],
+        [filled($nombre) ? 'Lleva a '.$nombre.' a casa' : 'A casa con tu nueva mascota', 'Coordinamos la entrega y te acompañamos con 2 visitas de seguimiento.'],
     ];
 @endphp
 @if ($compacto)

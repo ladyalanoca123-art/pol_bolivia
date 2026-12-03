@@ -17,7 +17,8 @@ class FilterSeguimientosRequest extends FormRequest
     {
         return [
             'buscar' => ['nullable', 'string', 'max:100'],
-            'estado' => ['nullable', Rule::in(['sin_asignar', 'activo', 'cerrado'])],
+            // «listos»: activos con las 2 visitas y nada pendiente (SeguimientoAdopcion::scopeListosParaCerrar).
+            'estado' => ['nullable', Rule::in(['sin_asignar', 'activo', 'listos', 'cerrado'])],
             'voluntario' => ['nullable', 'integer', 'min:1'],
         ];
     }

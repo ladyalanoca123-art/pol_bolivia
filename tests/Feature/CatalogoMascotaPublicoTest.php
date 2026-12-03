@@ -70,6 +70,8 @@ class CatalogoMascotaPublicoTest extends TestCase
             ->assertSee('Hembra')
             ->assertSee('Pequeno')
             ->assertSee('Descripción real de Luna.')
+            // El último paso usa su nombre (sirve para machos y hembras).
+            ->assertSee('Lleva a Luna a casa')->assertDontSee('Llévala a casa')
             // Visitante: ENVIAR SOLICITUD abre el aviso; sin JavaScript lleva al acceso de esta mascota.
             ->assertSee(route('mascotas.solicitar-acceso', [$mascota, 'inicio']), false);
     }

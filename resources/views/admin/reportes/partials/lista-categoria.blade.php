@@ -59,7 +59,9 @@
                             $r->nombre,
                             ($r->especie === 'gato' ? 'Gato' : 'Perro').' · '.($sexos[$r->sexo] ?? $r->sexo).' · '.$r->edad_formateada.' · registrada '.$r->created_at->diffForHumans(),
                             $estados[$r->estado] ?? [ucfirst($r->estado), 'gris'],
-                            route('admin.mascotas.show', $r), [],
+                            // «Ver» abre su ficha de reporte: fotos y quiénes la solicitaron.
+                            route('admin.reportes.mascota', [$r, ...request()->only(['periodo', 'fecha_inicio', 'fecha_fin', 'page'])]),
+                            [$r->solicitudes_adopcion_count === 0 ? 'Sin solicitudes' : $r->solicitudes_adopcion_count.' '.($r->solicitudes_adopcion_count === 1 ? 'solicitud' : 'solicitudes')],
                         ],
                         'solicitudes' => [
                             $nombrePersona($r->solicitante),
