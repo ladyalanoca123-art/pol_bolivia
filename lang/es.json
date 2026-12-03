@@ -28,6 +28,12 @@
     "A new verification link has been sent to the email address you provided during registration.": "Se envió un nuevo enlace de verificación al correo electrónico que proporcionaste durante el registro.",
     "Resend Verification Email": "Reenviar correo de verificación",
     "Log Out": "Cerrar sesión",
+    "Showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "resultados",
+    "Pagination Navigation": "Navegación de páginas",
+    "Go to page :page": "Ir a la página :page",
     "Registrarme": "Registrarme",
     "¿Ya tienes una cuenta?": "¿Ya tienes una cuenta?"
 }
