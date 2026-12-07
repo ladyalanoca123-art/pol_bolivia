@@ -206,6 +206,11 @@ class AjustesFlujoAdopcionSeguimientoTest extends TestCase
         [$seguimiento, $voluntario] = $this->seguimientoActivo();
         $visita = $this->programar($seguimiento, $voluntario, now()->toDateString());
 
+        // El calendario solo ofrece desde la entrega hasta hoy (lo adelantado se permite; antes de la entrega, no).
+        $entrega = $seguimiento->solicitud->entregada_at->timezone('America/La_Paz')->toDateString();
+        $this->actingAs($voluntario)->get(route('seguimientos.show', $seguimiento))
+            ->assertOk()->assertSee('min="'.$entrega.'" max="'.now()->toDateString().'"', false);
+
         $this->actingAs($voluntario)
             ->patch(route('seguimientos.visitas.complete', [$seguimiento, $visita]), ['fecha_realizada' => now()->subDay()->toDateString(), 'respuestas' => self::RESPUESTAS_VISITA_1])
             ->assertSessionHasErrors(['fecha_realizada' => 'La fecha de la visita no puede ser anterior a la entrega de la mascota.']);
