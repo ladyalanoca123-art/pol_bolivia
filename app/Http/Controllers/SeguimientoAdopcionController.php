@@ -66,6 +66,7 @@ class SeguimientoAdopcionController extends Controller
             // Serializa la programación para impedir que dos envíos creen la visita 1 y 2 juntas.
             $seguimientoBloqueado = SeguimientoAdopcion::query()->whereKey($seguimiento->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('work', $seguimientoBloqueado);
+            $this->exigirNoDetenido($seguimientoBloqueado);
             $visitas = $seguimientoBloqueado->visitas()->orderBy('id')->lockForUpdate()->get();
 
             if ($visitas->count() >= 2) {
@@ -184,9 +185,14 @@ class SeguimientoAdopcionController extends Controller
         if (isset($data['visita_id']) && ! $seguimiento->visitas()->whereKey($data['visita_id'])->exists()) {
             abort(404);
         }
-        $seguimiento->incidencias()->create([...$data, 'reportado_por' => auth()->id(), 'estado' => 'pendiente']);
+        DB::transaction(function () use ($seguimiento, $data): void {
+            $seguimiento->incidencias()->create([...$data, 'reportado_por' => auth()->id(), 'estado' => 'pendiente']);
+            // El seguimiento queda detenido: las visitas que aún no se hicieron se cancelan (si alguna incidencia no la
+            // menciona), para que no aparezcan como pendientes ni atrasadas.
+            $seguimiento->visitas()->where('estado', 'programada')->whereDoesntHave('incidencias')->get()->each->delete();
+        });
 
-        return back()->with('status', 'La incidencia fue registrada.');
+        return back()->with('status', 'La incidencia fue registrada. El seguimiento queda detenido: ya no se registran más visitas y la fundación coordinará el caso con la familia.');
     }
 
     public function attendIncident(AttendIncidenciaRequest $request, SeguimientoAdopcion $seguimiento, Incidencia $incidencia): RedirectResponse
@@ -203,7 +209,18 @@ class SeguimientoAdopcionController extends Controller
     {
         Gate::authorize('work', $seguimiento);
         abort_unless($visita->seguimiento_id === $seguimiento->id && $visita->voluntario_id === auth()->id() && $visita->estado === 'programada', 404);
+        $this->exigirNoDetenido($seguimiento);
     }
+
+    /** Con una incidencia reportada el seguimiento queda detenido: no se programan ni registran más visitas. */
+    private function exigirNoDetenido(SeguimientoAdopcion $seguimiento): void
+    {
+        if ($seguimiento->detenidoPorIncidencia()) {
+            throw ValidationException::withMessages(['fecha_programada' => self::MENSAJE_DETENIDO]);
+        }
+    }
+
+    public const MENSAJE_DETENIDO = 'Este seguimiento está detenido porque se reportó una incidencia: ya no se programan ni registran visitas. La fundación coordina el caso con la familia.';
 
     /** Avisa (sin impedirlo) si la fecha queda fuera del margen recomendado para esa visita. */
     private function conAvisoDeMargen(RedirectResponse $respuesta, SeguimientoAdopcion $seguimiento, int $numeroVisita, string $fecha): RedirectResponse

@@ -74,6 +74,14 @@
         </div>
     </x-slot>
 
+    {{-- Detenido: se reportó una incidencia; ya no se registran visitas y el caso se coordina fuera del sistema. --}}
+    @if ($seguimiento->estado === 'activo' && $seguimiento->detenidoPorIncidencia())
+        <section class="rounded-2xl border border-red-200 bg-red-50 px-4 py-4 shadow-sm sm:px-6" aria-labelledby="titulo-detenido">
+            <h2 id="titulo-detenido" class="text-base font-bold text-red-900">Seguimiento detenido por una incidencia</h2>
+            <p class="mt-1 text-sm text-red-900">Se reportó una incidencia en este caso: ya no se programan ni registran visitas. La fundación coordina el caso con la familia (por ejemplo, la devolución de la mascota, como indica el acta de compromiso).</p>
+        </section>
+    @endif
+
     {{-- Listo para cerrar: aviso verde arriba, con el botón a la vista (cerrar sigue siendo decisión del administrador). --}}
     @can('close', $seguimiento)
         @if ($seguimiento->estado === 'activo' && $seguimiento->pendientesParaCerrar() === [])
@@ -298,7 +306,7 @@
             </x-admin.tarjeta>
 
             {{-- 3. Cierre: lista de lo que está listo (✓) y lo que falta (✗); el botón solo aparece con todo listo --}}
-            @can('close', $seguimiento)
+            @if (auth()->user()->can('close', $seguimiento) && ! $seguimiento->detenidoPorIncidencia())
                 @php
                     $pendientesCierre = $seguimiento->pendientesParaCerrar();
                     $faltanIncidencias = collect($pendientesCierre)->filter(fn ($texto) => str_starts_with($texto, 'Atiende'));
@@ -331,7 +339,7 @@
                         </form>
                     @endunless
                 </x-admin.tarjeta>
-            @endcan
+            @endif
         </div>
     </div>
 </x-admin.pagina>

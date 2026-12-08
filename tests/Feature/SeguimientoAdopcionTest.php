@@ -197,7 +197,7 @@ class SeguimientoAdopcionTest extends TestCase
         $seguimiento->update(['estado' => 'cerrado', 'fecha_cierre' => now()]);
     }
 
-    public function test_administrator_can_close_tracking_after_all_visits_and_incidents_are_resolved(): void
+    public function test_administrator_can_close_tracking_after_both_visits(): void
     {
         [$administrator, $seguimiento] = $this->acceptedTracking();
         $volunteer = $this->activate($administrator, $seguimiento);
@@ -205,11 +205,30 @@ class SeguimientoAdopcionTest extends TestCase
         $visita->update(['estado' => 'realizada', 'fecha_realizada' => now()]);
         $visita2 = VisitaSeguimiento::create(['seguimiento_id' => $seguimiento->id, 'voluntario_id' => $volunteer->id, 'fecha_programada' => now()->toDateString(), 'estado' => 'programada']);
         $visita2->update(['estado' => 'no_asistio']);
-        $incidencia = Incidencia::create([...$this->incidentData(), 'seguimiento_id' => $seguimiento->id, 'reportado_por' => $volunteer->id, 'estado' => 'pendiente']);
-        $incidencia->update(['estado' => 'atendida', 'comentarios_resolucion' => 'Atendida', 'atendida_por' => $administrator->id, 'atendida_at' => now()]);
 
         $this->actingAs($administrator)->patch(route('admin.seguimientos.close', $seguimiento))->assertRedirect();
         $this->assertDatabaseHas('seguimientos_adopcion', ['id' => $seguimiento->id, 'estado' => 'cerrado']);
+    }
+
+    public function test_reporting_an_incident_stops_the_tracking(): void
+    {
+        [$administrator, $seguimiento] = $this->acceptedTracking();
+        $volunteer = $this->activate($administrator, $seguimiento);
+        $visita = VisitaSeguimiento::create(['seguimiento_id' => $seguimiento->id, 'voluntario_id' => $volunteer->id, 'fecha_programada' => now()->toDateString(), 'estado' => 'programada']);
+
+        // Al reportar la incidencia, la visita pendiente se cancela y el seguimiento queda detenido.
+        $this->actingAs($volunteer)->post(route('seguimientos.incidencias.store', $seguimiento), $this->incidentData())->assertRedirect();
+        $this->assertDatabaseMissing('visitas_seguimiento', ['id' => $visita->id]);
+        $this->assertTrue($seguimiento->refresh()->detenidoPorIncidencia());
+
+        // Ya no se programan visitas, no aparece en «Por cerrar» y no se puede cerrar.
+        $this->actingAs($volunteer)->post(route('seguimientos.visitas.store', $seguimiento), ['fecha_programada' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrors('fecha_programada');
+        $this->assertSame(0, $seguimiento->visitas()->count());
+        $this->actingAs($volunteer)->get(route('seguimientos.show', $seguimiento))->assertOk()->assertSee('Seguimiento detenido por una incidencia');
+        $this->assertSame([], SeguimientoAdopcion::query()->listosParaCerrar()->pluck('id')->all());
+        $this->actingAs($administrator)->patch(route('admin.seguimientos.close', $seguimiento))->assertSessionHasErrors('cierre');
+        $this->assertSame('activo', $seguimiento->refresh()->estado);
     }
 
     public function test_admin_list_filters_by_search_state_and_volunteer(): void

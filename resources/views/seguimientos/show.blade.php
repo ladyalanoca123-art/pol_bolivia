@@ -5,6 +5,8 @@
     $primeraTerminada = in_array($visitasOrdenadas->first()?->estado, $terminadas, true);
     $siguienteNumeroVisita = $visitasOrdenadas->count() + 1;
     $puedeProgramarSiguiente = $visitasOrdenadas->isEmpty() || ($visitasOrdenadas->count() === 1 && $primeraTerminada);
+    // Con una incidencia reportada el seguimiento queda detenido: no se programan ni registran más visitas.
+    $detenido = $seguimiento->detenidoPorIncidencia();
     $fecha = fn (string $f) => \Illuminate\Support\Carbon::parse($f)->format('d/m/Y');
     $tiposIncidencia = ['salud' => 'Salud', 'maltrato' => 'Maltrato', 'perdida_contacto' => 'Pérdida de contacto', 'otro' => 'Otro'];
     $familia = $seguimiento->solicitud->solicitante;
@@ -102,7 +104,12 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {{-- Visitas --}}
         <div class="min-w-0 space-y-6 lg:col-span-2">
-            @if ($seguimiento->estado === 'activo')
+            @if ($seguimiento->estado === 'activo' && $detenido)
+                <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-900" role="status">
+                    <p class="text-base font-bold">Seguimiento detenido por una incidencia</p>
+                    <p class="mt-1">Se reportó una incidencia en este caso, así que ya no se programan ni registran más visitas. La fundación coordina el caso con la familia.</p>
+                </div>
+            @elseif ($seguimiento->estado === 'activo')
                 @if ($puedeProgramarSiguiente && $siguienteNumeroVisita <= 2)
                     <x-admin.tarjeta :titulo="'Programar visita '.$siguienteNumeroVisita" descripcion="Coordina primero el día por WhatsApp con la familia. El rango sugerido es una guía; puedes elegir otro día y el sistema avisará si queda fuera del margen recomendado.">
                         <form method="POST" action="{{ route('seguimientos.visitas.store', $seguimiento) }}" class="flex flex-wrap items-end gap-3">@csrf
@@ -164,7 +171,7 @@
                             <x-admin.boton variante="secundario" tamano="chico" class="mt-3" :href="route('seguimientos.visitas.foto', [$seguimiento, $visita])" target="_blank" rel="noopener">Ver foto privada de la visita</x-admin.boton>
                         @endif
 
-                        @if ($visita->estado === 'programada' && $seguimiento->estado === 'activo' && $visita->voluntario_id === auth()->id())
+                        @if ($visita->estado === 'programada' && $seguimiento->estado === 'activo' && ! $detenido && $visita->voluntario_id === auth()->id())
                             <div class="mt-4 flex flex-wrap items-start gap-2">
                                 <details class="group" @error('fecha_programada') open @enderror>
                                     <summary class="inline-flex cursor-pointer list-none items-center rounded-full border border-slate-300 px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 group-open:bg-slate-100">Reprogramar</summary>
@@ -187,7 +194,7 @@
                             @error('fecha_programada')<p class="admin-error">{{ $message }}</p>@enderror
                         @endif
 
-                        @if ($visita->estado === 'programada' && $seguimiento->estado === 'activo' && $puedeCompletarVisita)
+                        @if ($visita->estado === 'programada' && $seguimiento->estado === 'activo' && ! $detenido && $puedeCompletarVisita)
                             <details class="group mt-4 rounded-xl border border-slate-200" @if ($errors->hasAny(['fecha_realizada', 'respuestas.*', 'observaciones', 'foto'])) open @endif>
                                 <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-blue-950 hover:bg-slate-50">Registrar visita realizada <span aria-hidden="true" class="text-slate-400 group-open:rotate-180">▾</span></summary>
                                 <form class="space-y-4 border-t border-slate-100 p-4" method="POST" enctype="multipart/form-data" action="{{ route('seguimientos.visitas.complete', [$seguimiento, $visita]) }}">
