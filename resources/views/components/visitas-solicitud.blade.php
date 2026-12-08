@@ -13,7 +13,8 @@
         $programada = ($seguimiento?->visitas ?? collect())->where('estado', 'programada')->sortBy('fecha_programada')->first();
         $sugeridas = \App\Support\FechasSeguimientoAdopcion::sugeridas($solicitud->entregada_at->timezone('America/La_Paz'));
         $siguiente = $realizadas->count() + 1;
-        $mostrarSiguiente = $seguimiento?->estado !== 'cerrado' && isset($sugeridas[$siguiente]);
+        $enPausa = $seguimiento?->estado === 'activo' && $seguimiento->detenidoPorIncidencia();
+        $mostrarSiguiente = $seguimiento?->estado !== 'cerrado' && ! $enPausa && isset($sugeridas[$siguiente]);
         $corta = fn ($f) => \Illuminate\Support\Carbon::parse($f)->translatedFormat('j M');
     }
 @endphp
@@ -37,6 +38,12 @@
                         @endif
                     </span>
                 </span>
+            </li>
+        @endif
+        @if ($enPausa)
+            <li class="flex items-center gap-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] ring-1 ring-amber-200">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white" aria-hidden="true">❚❚</span>
+                <span class="min-w-0 truncate font-semibold text-amber-900">Seguimiento en pausa</span>
             </li>
         @endif
     </ul>

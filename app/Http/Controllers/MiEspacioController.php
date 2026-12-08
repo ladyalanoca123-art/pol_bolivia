@@ -20,7 +20,7 @@ class MiEspacioController extends Controller
         $fotos = fn ($query) => $query->where('tipo', 'foto')->orderByDesc('es_principal')->orderBy('orden');
 
         $solicitudes = $usuario->solicitudesAdopcion()
-            ->with(['mascota.fotos' => $fotos, 'seguimiento:id,solicitud_id,estado', 'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado'])
+            ->with(['mascota.fotos' => $fotos, 'seguimiento:id,solicitud_id,estado', 'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado', 'seguimiento.incidencias:id,seguimiento_id'])
             ->latest()->limit(3)->get();
         $solicitudesActivas = $usuario->solicitudesAdopcion()->whereIn('estado', SolicitudAdopcion::ESTADOS_ACTIVOS)->count();
         $postulacion = $usuario->postulacionesVoluntariado()->latest()->first();
@@ -28,7 +28,8 @@ class MiEspacioController extends Controller
         $datos = compact('esVoluntario', 'solicitudes', 'solicitudesActivas', 'postulacion');
 
         if ($esVoluntario) {
-            $seguimientos = $usuario->seguimientosAsignados()->where('estado', 'activo')
+            // Un seguimiento detenido por una incidencia ya no tiene trabajo para el voluntario: no se muestra aquí.
+            $seguimientos = $usuario->seguimientosAsignados()->where('estado', 'activo')->whereDoesntHave('incidencias')
                 ->with(['solicitud.mascota.fotos' => $fotos, 'solicitud.solicitante:id,nombres,apellidos'])
                 ->withCount(['visitas as visitas_realizadas' => fn ($q) => $q->where('estado', 'realizada')])
                 ->latest()->get();
