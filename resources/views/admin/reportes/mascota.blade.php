@@ -60,7 +60,7 @@
                             <x-admin.estado de="solicitud" :valor="$s->estado" />
                             <x-admin.insignia :tono="$alertaTono">{{ $alertaTexto }}</x-admin.insignia>
                             <a href="{{ route('admin.solicitudes-adopcion.show', $s) }}" class="admin-boton-borde !min-h-9 !px-3">Ver solicitud<span class="sr-only"> de {{ $s->solicitante?->nombres }}</span></a>
-                            @if ($s->tieneHistorial())
+                            @if ($s->adopcionCompleta())
                                 <a href="{{ route('admin.historial-adopciones.show', $s) }}" class="admin-boton-borde !min-h-9 !px-3">Historial</a>
                             @endif
                         </div>

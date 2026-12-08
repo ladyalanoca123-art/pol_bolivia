@@ -119,7 +119,7 @@ class HistorialYSolicitudesPorMascotaTest extends TestCase
     public function test_el_historial_muestra_todo_lo_que_paso_en_la_adopcion_completa(): void
     {
         $seguimiento = $this->seguimientoConVisitas('Bongo', ['realizada', 'realizada']);
-        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'completa'])->assertRedirect();
+        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento))->assertRedirect();
         $solicitud = $seguimiento->solicitud;
 
         $this->actingAs($this->admin)->get(route('admin.historial-adopciones.index'))
@@ -149,7 +149,7 @@ class HistorialYSolicitudesPorMascotaTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.solicitudes-adopcion.show', $solicitud))
             ->assertOk()->assertDontSee('Ver historial de la adopción');
 
-        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'completa'])->assertRedirect();
+        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento))->assertRedirect();
         $this->actingAs($this->admin)->get(route('admin.historial-adopciones.show', $solicitud))->assertOk();
 
         $ciudadano = User::factory()->create(['rol' => 'ciudadano']);
@@ -170,7 +170,7 @@ class HistorialYSolicitudesPorMascotaTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.seguimientos.index'))
             ->assertOk()->assertSee('Por cerrar')->assertSee('Listo para cerrar')
             ->assertSee('1 seguimiento listo para cerrar')
-            ->assertSee(route('admin.seguimientos.show', $listo).'#cerrar', false); // botón verde en la tarjeta: abre el formulario de cierre
+            ->assertSee(route('admin.seguimientos.close', $listo), false); // botón verde en la tarjeta
 
         // La ficha muestra el aviso verde arriba.
         $this->actingAs($this->admin)->get(route('admin.seguimientos.show', $listo))
@@ -182,45 +182,13 @@ class HistorialYSolicitudesPorMascotaTest extends TestCase
             ->assertOk()->assertSee('Bongo')->assertDontSee('Kira');
 
         // Al cerrarlo deja de estar «listo» y su adopción ya tiene historial completo.
-        $this->actingAs($this->admin)->from(route('admin.seguimientos.index'))->patch(route('admin.seguimientos.close', $listo), ['resultado_cierre' => 'completa'])
+        $this->actingAs($this->admin)->from(route('admin.seguimientos.index'))->patch(route('admin.seguimientos.close', $listo))
             ->assertRedirect(route('admin.seguimientos.index'))
             ->assertSessionHas('status', 'El seguimiento de Bongo fue cerrado. La adopción quedó completa.')
             ->assertSessionHas('enlace', ['texto' => 'Ver historial de la adopción', 'url' => route('admin.historial-adopciones.show', $listo->solicitud_id)]);
         $this->assertSame([], SeguimientoAdopcion::query()->listosParaCerrar()->pluck('id')->all());
         $this->actingAs($this->admin)->get(route('admin.historial-adopciones.show', $listo->solicitud_id))
             ->assertOk()->assertSee('Seguimiento cerrado: adopción completada');
-    }
-
-    public function test_al_cerrar_se_elige_el_resultado_y_una_devolucion_no_va_al_historial(): void
-    {
-        $seguimiento = $this->seguimientoConVisitas('Bongo', ['realizada', 'realizada']);
-        $solicitud = $seguimiento->solicitud;
-
-        // Sin indicar cómo terminó, no se cierra.
-        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento))
-            ->assertSessionHasErrors('resultado_cierre');
-        $this->assertSame('activo', $seguimiento->refresh()->estado);
-
-        // La ficha muestra el formulario con las dos opciones.
-        $this->actingAs($this->admin)->get(route('admin.seguimientos.show', $seguimiento))
-            ->assertOk()->assertSee('¿Cómo terminó la adopción?')->assertSee('Devolución');
-
-        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'devolucion', 'observaciones_cierre' => 'Se recogió por salud.'])
-            ->assertRedirect()->assertSessionHas('status', 'El seguimiento de Bongo fue cerrado como devolución: Bongo vuelve a la fundación.');
-        $this->assertSame(['cerrado', 'devolucion'], [$seguimiento->refresh()->estado, $seguimiento->resultado_cierre]);
-
-        // No aparece en el Historial de adopciones, pero su historial sigue disponible y termina en devolución.
-        $this->actingAs($this->admin)->get(route('admin.historial-adopciones.index'))->assertOk()->assertDontSee('Familia Bongo');
-        $this->actingAs($this->admin)->get(route('admin.historial-adopciones.show', $solicitud))
-            ->assertOk()->assertSee('Seguimiento cerrado: devolución a la fundación')->assertSee('Se recogió por salud.');
-        $this->actingAs($this->admin)->get(route('admin.seguimientos.index', ['estado' => 'cerrado']))->assertOk()->assertSee('Devolución');
-        $this->actingAs($this->admin)->get(route('admin.mascotas.show', $solicitud->mascota_id))->assertOk()->assertSee('Devuelta a la fundación');
-        $this->actingAs($this->admin)->get(route('admin.reportes.index'))->assertOk()->assertSee('Devoluciones');
-
-        // La familia ve un mensaje acorde.
-        $this->actingAs($solicitud->solicitante)->get(route('solicitudes-adopcion.show', $solicitud))
-            ->assertOk()->assertSee('El seguimiento terminó con la devolución de Bongo a la fundación');
-        $this->assertSame('adoptada', $solicitud->mascota->refresh()->estado, 'la mascota queda en recuperación; no vuelve sola al catálogo');
     }
 
     // ---------- 4. El ciudadano ve sus visitas de seguimiento ----------

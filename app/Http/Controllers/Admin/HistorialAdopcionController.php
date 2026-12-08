@@ -24,7 +24,7 @@ class HistorialAdopcionController extends Controller
         $adopciones = SolicitudAdopcion::query()
             // Solo adopciones completas: concretadas y con el seguimiento cerrado (las 2 visitas hechas).
             ->where('estado', 'aceptada')
-            ->whereHas('seguimiento', fn (Builder $g) => $g->where('estado', 'cerrado')->where('resultado_cierre', 'completa'))
+            ->whereHas('seguimiento', fn (Builder $g) => $g->where('estado', 'cerrado'))
             ->with([
                 'solicitante:id,nombres,apellidos',
                 'mascota:id,nombre,especie',
@@ -62,10 +62,10 @@ class HistorialAdopcionController extends Controller
             ->download(preg_replace('/[^A-Za-z0-9._-]/', '-', $nombre));
     }
 
-    /** Tiene historial toda adopción con el seguimiento cerrado; la lista (index) muestra solo las completas. */
+    /** Solo las adopciones completas (seguimiento cerrado) tienen historial. */
     private function datos(SolicitudAdopcion $solicitud, HistorialAdopcion $historial): array
     {
-        abort_unless($solicitud->tieneHistorial(), 404);
+        abort_unless($solicitud->adopcionCompleta(), 404);
 
         $solicitud->load(['solicitante:id,nombres,apellidos', 'mascota', 'mascota.fotos', 'seguimiento.voluntario:id,nombres,apellidos']);
 

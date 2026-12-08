@@ -99,16 +99,10 @@ class SolicitudAdopcion extends Model
     }
 
     /**
-     * Adopción completa: concretada, con el seguimiento cerrado (2 visitas y nada pendiente) y la mascota en su hogar
-     * (el administrador lo cerró como «completa», no como devolución). Solo estas forman el Historial de adopciones.
+     * Adopción completa: concretada y con el seguimiento cerrado (2 visitas registradas y nada pendiente).
+     * Solo estas tienen historial (Admin\HistorialAdopcionController).
      */
     public function adopcionCompleta(): bool
-    {
-        return $this->tieneHistorial() && $this->seguimiento->resultado_cierre === 'completa';
-    }
-
-    /** Su historial se puede consultar cuando el seguimiento terminó, sea adopción completa o devolución. */
-    public function tieneHistorial(): bool
     {
         return $this->estado === 'aceptada' && $this->seguimiento?->estado === 'cerrado';
     }

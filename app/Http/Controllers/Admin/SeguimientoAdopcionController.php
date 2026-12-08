@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FilterSeguimientosRequest;
 use App\Http\Requests\Seguimientos\AssignVolunteerRequest;
-use App\Http\Requests\Seguimientos\CloseSeguimientoRequest;
 use App\Http\Requests\Seguimientos\ReassignVolunteerRequest;
 use App\Models\SeguimientoAdopcion;
 use App\Models\User;
@@ -111,7 +110,7 @@ class SeguimientoAdopcionController extends Controller
         return back()->with('status', 'El voluntario fue cambiado. El nuevo voluntario ya ve el seguimiento y su visita pendiente.');
     }
 
-    public function close(CloseSeguimientoRequest $request, SeguimientoAdopcion $seguimiento): RedirectResponse
+    public function close(SeguimientoAdopcion $seguimiento): RedirectResponse
     {
         Gate::authorize('close', $seguimiento);
 
@@ -119,16 +118,8 @@ class SeguimientoAdopcionController extends Controller
             return back()->withErrors(['cierre' => 'Todavía no se puede cerrar: '.implode(' ', $pendientes)]);
         }
 
-        $datos = $request->validated();
-        $devolucion = $datos['resultado_cierre'] === 'devolucion';
-
         try {
-            $seguimiento->forceFill([
-                'estado' => 'cerrado',
-                'fecha_cierre' => now(),
-                'resultado_cierre' => $datos['resultado_cierre'],
-                'observaciones_cierre' => filled($datos['observaciones_cierre'] ?? null) ? trim($datos['observaciones_cierre']) : null,
-            ])->save();
+            $seguimiento->forceFill(['estado' => 'cerrado', 'fecha_cierre' => now()])->save();
         } catch (QueryException $exception) {
             // Algo cambió entre la revisión y el cierre (p. ej. el voluntario reportó una incidencia): PostgreSQL lo
             // impide y se muestra su motivo en lugar de la página de error.
@@ -139,15 +130,8 @@ class SeguimientoAdopcionController extends Controller
 
         $nombre = $seguimiento->solicitud?->mascota?->nombre;
 
-        $mensaje = match (true) {
-            $nombre === null => 'El seguimiento fue cerrado.',
-            $devolucion => "El seguimiento de {$nombre} fue cerrado como devolución: {$nombre} vuelve a la fundación.",
-            default => "El seguimiento de {$nombre} fue cerrado. La adopción quedó completa.",
-        };
-
         return back()
-            ->with('status', $mensaje)
-            ->with('enlace', ['texto' => $devolucion ? 'Ver lo que pasó en esta adopción' : 'Ver historial de la adopción',
-                'url' => route('admin.historial-adopciones.show', $seguimiento->solicitud_id)]);
+            ->with('status', $nombre ? "El seguimiento de {$nombre} fue cerrado. La adopción quedó completa." : 'El seguimiento fue cerrado.')
+            ->with('enlace', ['texto' => 'Ver historial de la adopción', 'url' => route('admin.historial-adopciones.show', $seguimiento->solicitud_id)]);
     }
 }

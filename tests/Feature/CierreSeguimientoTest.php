@@ -57,7 +57,7 @@ class CierreSeguimientoTest extends TestCase
 
         $this->actingAs($this->admin)
             ->from(route('admin.seguimientos.show', $seguimiento))
-            ->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'completa'])
+            ->patch(route('admin.seguimientos.close', $seguimiento))
             ->assertRedirect(route('admin.seguimientos.show', $seguimiento))
             ->assertSessionHasErrors(['cierre' => 'Todavía no se puede cerrar: Atiende 1 incidencia pendiente. Faltan visitas: deben quedar registradas las 2 (realizada o «No asistió»). Van 0 de 2.']);
 
@@ -80,7 +80,7 @@ class CierreSeguimientoTest extends TestCase
             ->assertDontSee('Para cerrar el seguimiento:')
             ->assertSee(route('admin.seguimientos.close', $seguimiento), false);
 
-        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'completa'])
+        $this->actingAs($this->admin)->patch(route('admin.seguimientos.close', $seguimiento))
             ->assertRedirect()->assertSessionHas('status', 'El seguimiento de '.$seguimiento->solicitud->mascota->nombre.' fue cerrado. La adopción quedó completa.');
         $this->assertSame('cerrado', $seguimiento->refresh()->estado);
     }

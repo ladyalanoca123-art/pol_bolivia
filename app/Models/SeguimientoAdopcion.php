@@ -18,22 +18,8 @@ class SeguimientoAdopcion extends Model
     protected $fillable = [
         'solicitud_id', 'voluntario_id', 'estado',
         'zona_aproximada', 'horario_preferido',
-        'fecha_inicio', 'fecha_cierre', 'observaciones_cierre', 'resultado_cierre',
+        'fecha_inicio', 'fecha_cierre', 'observaciones_cierre',
     ];
-
-    /**
-     * Cómo terminó un seguimiento cerrado (lo elige el administrador al cerrar). Solo las «completa» van al
-     * Historial de adopciones. En una devolución la mascota sigue «adoptada»: queda en recuperación en el refugio.
-     */
-    public const RESULTADOS_CIERRE = [
-        'completa' => 'Adopción completa',
-        'devolucion' => 'Devolución',
-    ];
-
-    public function terminoEnDevolucion(): bool
-    {
-        return $this->estado === 'cerrado' && $this->resultado_cierre === 'devolucion';
-    }
 
     protected function casts(): array
     {

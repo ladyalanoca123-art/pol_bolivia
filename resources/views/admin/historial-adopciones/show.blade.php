@@ -9,13 +9,12 @@
     $seguimiento = $solicitud->seguimiento;
     $fechaAdopcion = $solicitud->entregada_at ?? $solicitud->resuelta_at;
     $estadosSeguimiento = ['sin_asignar' => ['Sin voluntario', 'ambar'], 'activo' => ['Activo', 'azul'], 'cerrado' => ['Cerrado', 'verde']];
-    [$textoSeguimiento, $tonoSeguimiento] = $seguimiento?->terminoEnDevolucion() ? ['Cerrado · Devolución a la fundación', 'ambar'] : ($estadosSeguimiento[$seguimiento?->estado] ?? ['Sin seguimiento', 'gris']);
+    [$textoSeguimiento, $tonoSeguimiento] = $estadosSeguimiento[$seguimiento?->estado] ?? ['Sin seguimiento', 'gris'];
     $puntos = ['azul' => 'bg-blue-600', 'indigo' => 'bg-indigo-600', 'verde' => 'bg-emerald-600', 'ambar' => 'bg-amber-500', 'rojo' => 'bg-red-600', 'gris' => 'bg-slate-400'];
     $porEtapa = $eventos->groupBy('etapa');
 @endphp
-<x-admin.pagina :titulo="($seguimiento?->terminoEnDevolucion() ? 'Historial de la devolución de ' : 'Historial de la adopción de ').$mascota->nombre" seccion="Historial de adopciones" ancho="max-w-5xl"
-    :volver="$seguimiento?->terminoEnDevolucion() ? route('admin.seguimientos.show', $seguimiento) : route('admin.historial-adopciones.index')"
-    :volver-texto="$seguimiento?->terminoEnDevolucion() ? 'Volver al seguimiento' : 'Volver al historial de adopciones'">
+<x-admin.pagina :titulo="'Historial de la adopción de '.$mascota->nombre" seccion="Historial de adopciones" ancho="max-w-5xl"
+    :volver="route('admin.historial-adopciones.index')" volver-texto="Volver al historial de adopciones">
     <x-slot name="acciones">
         <a href="{{ route('admin.historial-adopciones.pdf', $solicitud) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>

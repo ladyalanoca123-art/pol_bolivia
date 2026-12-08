@@ -93,7 +93,7 @@ class ReporteVistaTest extends TestCase
         $seguimiento = $aceptada->seguimiento()->firstOrFail();
         $voluntario = User::factory()->create(['rol' => 'voluntario']);
         $seguimiento->update(['voluntario_id' => $voluntario->id, 'estado' => 'activo', 'fecha_inicio' => now()]);
-        $seguimiento->update(['estado' => 'cerrado', 'resultado_cierre' => 'completa', 'fecha_cierre' => now(), 'observaciones_cierre' => 'Cierre']);
+        $seguimiento->update(['estado' => 'cerrado', 'fecha_cierre' => now(), 'observaciones_cierre' => 'Cierre']);
         $this->resuelta('aceptada', '2026-09-20 10:00:00-04');     // recibida fuera del período
 
         $embudo = app(ReporteAdministrador::class)->embudo(PeriodoReporte::crear('este_mes'));

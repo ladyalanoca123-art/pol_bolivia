@@ -103,7 +103,7 @@ class ExportadorReporte
             'situacion' => [
                 'Mascotas' => ['Disponibles' => $datos['mascotasPorEstado']['disponible'], 'Reservadas' => $datos['mascotasPorEstado']['reservada'], 'Adoptadas' => $datos['mascotasPorEstado']['adoptada']],
                 'Solicitudes' => ['Recibidas' => $s['pendiente'], 'En evaluación' => $s['en_espera'], 'Reservadas' => $s['aprobada'], 'Concretadas' => $s['aceptada'], 'Rechazadas' => $s['rechazada'], 'Canceladas' => $s['cancelada'], 'Entregas no concretadas' => $s['no_concretada'], 'Cerradas al adoptarse la mascota' => $s['cerrada']],
-                'Seguimientos' => ['Sin voluntario' => $datos['seguimientosPorEstado']['sin_asignar'], 'Activos' => $datos['seguimientosPorEstado']['activo'], 'Cerrados: adopción completa' => $datos['seguimientosPorEstado']['cerrado'] - ($datos['devoluciones'] ?? 0), 'Cerrados: devolución' => $datos['devoluciones'] ?? 0],
+                'Seguimientos' => ['Sin voluntario' => $datos['seguimientosPorEstado']['sin_asignar'], 'Activos' => $datos['seguimientosPorEstado']['activo'], 'Cerrados' => $datos['seguimientosPorEstado']['cerrado']],
                 'Incidencias' => ['Pendientes' => $inc['pendiente'], 'En proceso' => $inc['en_proceso'], 'Atendidas' => $inc['atendida']],
                 'Voluntariado' => ['Voluntarios activos' => $datos['voluntariosPorEstado']['activo'], 'Voluntarios inactivos' => $datos['voluntariosPorEstado']['inactivo'], 'Postulaciones pendientes' => $datos['postulacionesPorEstado']['pendiente']],
             ],

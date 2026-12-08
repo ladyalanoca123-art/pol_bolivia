@@ -11,8 +11,6 @@
     <x-slot name="subtitulo">
         <div class="mt-2 flex flex-wrap items-center gap-2">
             @if ($mascota->estado === 'reservada')<x-estado-mascota :mascota="$mascota" />@else<x-admin.estado de="mascota" :valor="$mascota->estado" />@endif
-            @php $devuelta = $mascota->estado === 'adoptada' && \App\Models\SeguimientoAdopcion::query()->where('resultado_cierre', 'devolucion')->whereHas('solicitud', fn ($s) => $s->where('mascota_id', $mascota->id)->where('estado', 'aceptada'))->exists(); @endphp
-            @if ($devuelta)<span class="inline-flex items-center rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-800 ring-1 ring-orange-300" title="Fue recogida y está en recuperación en el refugio">↩ Devuelta a la fundación</span>@endif
             <span class="text-sm text-slate-500">Registrada el {{ $mascota->created_at->format('d/m/Y H:i') }} por {{ $mascota->registradoPor->nombres }} {{ $mascota->registradoPor->apellidos }}</span>
         </div>
     </x-slot>
