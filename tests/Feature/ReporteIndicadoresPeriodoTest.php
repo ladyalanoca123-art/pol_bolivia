@@ -160,7 +160,7 @@ class ReporteIndicadoresPeriodoTest extends TestCase
         $incidencia = Incidencia::create(['seguimiento_id' => $seguimiento->id, 'reportado_por' => $voluntario->id, 'tipo' => 'salud', 'descripcion' => 'Revisión', 'estado' => 'pendiente']);
         $incidencia->update(['estado' => 'atendida', 'comentarios_resolucion' => 'Resuelta', 'atendida_por' => $this->admin->id, 'atendida_at' => now()]);
         DB::table('incidencias')->where('id', $incidencia->id)->update(['created_at' => self::ANTERIOR, 'atendida_at' => self::PRIMER_INSTANTE]);
-        $seguimiento->update(['estado' => 'cerrado', 'fecha_cierre' => now(), 'observaciones_cierre' => 'Cierre de prueba']);
+        $seguimiento->update(['estado' => 'cerrado', 'resultado_cierre' => 'completa', 'fecha_cierre' => now(), 'observaciones_cierre' => 'Cierre de prueba']);
         DB::table('seguimientos_adopcion')->where('id', $seguimiento->id)->update(['fecha_cierre' => self::DESPUES]);
         $this->seguimientoActivo(self::ANTERIOR);
         $this->seguimientoActivo(self::ANTES);

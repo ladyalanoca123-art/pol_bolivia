@@ -56,7 +56,7 @@
         <tr><td class="etiqueta">Fecha de adopción</td><td>{{ $fechaAdopcion ? $fechaAdopcion->format('d/m/Y') : '—' }}</td></tr>
         <tr><td class="etiqueta">Acta de compromiso</td><td>{{ $solicitud->numero_acta ?? '—' }}</td></tr>
         <tr><td class="etiqueta">Voluntario del seguimiento</td><td>{{ $seguimiento?->voluntario ? trim($seguimiento->voluntario->nombres.' '.$seguimiento->voluntario->apellidos) : 'Sin asignar' }}</td></tr>
-        <tr><td class="etiqueta">Estado del seguimiento</td><td>{{ $estadosSeguimiento[$seguimiento?->estado] ?? 'Sin seguimiento' }}</td></tr>
+        <tr><td class="etiqueta">Estado del seguimiento</td><td>{{ $seguimiento?->terminoEnDevolucion() ? 'Cerrado · Devolución a la fundación' : ($estadosSeguimiento[$seguimiento?->estado] ?? 'Sin seguimiento') }}</td></tr>
     </table>
 
     @foreach ($etapas as $clave => $nombreEtapa)

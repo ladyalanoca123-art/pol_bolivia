@@ -110,7 +110,7 @@ class SolicitudAdopcionController extends Controller
                 ->orderByDesc('es_principal')
                 ->orderBy('orden'),
                 // Visitas de seguimiento de las adopciones concretadas (solo estado y fechas).
-                'seguimiento:id,solicitud_id,estado',
+                'seguimiento:id,solicitud_id,estado,resultado_cierre',
                 'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado'])
             ->latest()
             ->paginate(15);
@@ -125,7 +125,7 @@ class SolicitudAdopcionController extends Controller
         $solicitud->load([
             'mascota.fotos' => fn ($query) => $query->where('tipo', 'foto')->orderByDesc('es_principal')->orderBy('orden'),
             // Para el aviso de visitas: solo estado y fechas (nada de lo que anota el voluntario).
-            'seguimiento:id,solicitud_id,estado',
+            'seguimiento:id,solicitud_id,estado,resultado_cierre',
             'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado',
         ]);
 

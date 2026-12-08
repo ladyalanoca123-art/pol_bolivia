@@ -208,7 +208,7 @@ class SeguimientoAdopcionTest extends TestCase
         $incidencia = Incidencia::create([...$this->incidentData(), 'seguimiento_id' => $seguimiento->id, 'reportado_por' => $volunteer->id, 'estado' => 'pendiente']);
         $incidencia->update(['estado' => 'atendida', 'comentarios_resolucion' => 'Atendida', 'atendida_por' => $administrator->id, 'atendida_at' => now()]);
 
-        $this->actingAs($administrator)->patch(route('admin.seguimientos.close', $seguimiento))->assertRedirect();
+        $this->actingAs($administrator)->patch(route('admin.seguimientos.close', $seguimiento), ['resultado_cierre' => 'completa'])->assertRedirect();
         $this->assertDatabaseHas('seguimientos_adopcion', ['id' => $seguimiento->id, 'estado' => 'cerrado']);
     }
 

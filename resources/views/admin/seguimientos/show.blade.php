@@ -68,8 +68,9 @@
             </a>
             <div class="flex flex-wrap items-center gap-3">
                 <x-admin.estado de="seguimiento" :valor="$seguimiento->estado" />
+                @if ($seguimiento->terminoEnDevolucion())<span class="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-sm font-semibold text-orange-800 ring-1 ring-orange-300">↩ Devolución: volvió a la fundación</span>@endif
                 <a href="{{ route('admin.solicitudes-adopcion.show', $solicitud) }}" class="admin-boton-borde">Ver la solicitud de adopción</a>
-                @if ($seguimiento->estado === 'cerrado' && $solicitud->estado === 'aceptada')<a href="{{ route('admin.historial-adopciones.show', $solicitud) }}" class="admin-boton-borde">Ver historial de la adopción</a>@endif
+                @if ($seguimiento->estado === 'cerrado' && $solicitud->estado === 'aceptada')<a href="{{ route('admin.historial-adopciones.show', $solicitud) }}" class="admin-boton-borde">{{ $seguimiento->terminoEnDevolucion() ? 'Ver lo que pasó en esta adopción' : 'Ver historial de la adopción' }}</a>@endif
             </div>
         </div>
     </x-slot>
@@ -81,12 +82,10 @@
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
                 <div class="min-w-0 flex-1">
                     <h2 id="titulo-listo-cerrar" class="text-base font-bold text-emerald-950">Este seguimiento está listo para cerrar.</h2>
-                    <p class="text-sm text-emerald-900">Ya tiene las 2 visitas y ninguna incidencia pendiente. Al cerrarlo, la adopción de {{ $solicitud->mascota->nombre }} queda completa.</p>
+                    <p class="text-sm text-emerald-900">Ya tiene las 2 visitas y ninguna incidencia pendiente. Al cerrarlo indicas cómo terminó: adopción completa o devolución.</p>
                 </div>
-                <form method="POST" action="{{ route('admin.seguimientos.close', $seguimiento) }}" class="shrink-0">@csrf @method('PATCH')
-                    <x-admin.boton variante="exito" class="w-full sm:w-auto" x-data
-                        x-on:click="if (! confirm(@js('¿Cerrar el seguimiento de '.$solicitud->mascota->nombre.'? La adopción quedará completa.'))) $event.preventDefault()">Cerrar seguimiento</x-admin.boton>
-                </form>
+                {{-- Lleva al formulario de cierre (abajo), donde se elige el resultado. --}}
+                <x-admin.boton variante="exito" class="w-full shrink-0 sm:w-auto" href="#cerrar">Cerrar seguimiento</x-admin.boton>
             </section>
         @endif
     @endcan
@@ -325,10 +324,10 @@
                     </ul>
                     @unless ($pendientesCierre)
                         {{-- Sin pendientes: PostgreSQL acepta el cierre. Con pendientes no hay botón; se dice qué falta. --}}
-                        <form method="POST" action="{{ route('admin.seguimientos.close', $seguimiento) }}" class="mt-4">@csrf @method('PATCH')
-                            <x-admin.boton variante="exito" class="w-full" x-data x-on:click="if (! confirm(@js('¿Cerrar el seguimiento de '.$solicitud->mascota->nombre.'? La adopción quedará completa.'))) $event.preventDefault()">Cerrar seguimiento</x-admin.boton>
+                        <div class="mt-4">
+                            @include('admin.seguimientos.partials.form-cierre')
                             <p class="admin-ayuda">Al cerrarlo termina el acompañamiento de esta adopción.</p>
-                        </form>
+                        </div>
                     @endunless
                 </x-admin.tarjeta>
             @endcan

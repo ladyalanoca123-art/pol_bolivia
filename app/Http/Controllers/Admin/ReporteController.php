@@ -207,6 +207,8 @@ class ReporteController extends Controller
             'adopcionesSinFechaResolucion' => $adopcionesSinFechaResolucion,
             'totalVoluntarios' => array_sum($voluntariosPorEstado),
             'totalSeguimientos' => array_sum($seguimientosPorEstado),
+            // Seguimientos cerrados que terminaron con la mascota devuelta a la fundación (no son adopciones completas).
+            'devoluciones' => SeguimientoAdopcion::query()->where('estado', 'cerrado')->where('resultado_cierre', 'devolucion')->count(),
             'totalIncidencias' => array_sum($incidenciasPorEstado),
             'adopcionesPorFecha' => $adopcionesPorFecha,
             'visitasPorEstado' => $visitasPorEstado,

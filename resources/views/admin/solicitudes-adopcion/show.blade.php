@@ -148,7 +148,7 @@
                     @if ($solicitud->estado === 'aceptada')
                         <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"><p class="font-semibold">Adopción concretada</p><p class="mt-1">La entrega quedó registrada y la mascota fue marcada como adoptada.</p>
                             @if ($solicitud->seguimiento)<x-admin.boton variante="secundario" tamano="chico" class="mt-3" :href="route('admin.seguimientos.show', $solicitud->seguimiento)">Abrir seguimiento post-adopción</x-admin.boton>@else<p class="mt-2 text-amber-800">Todavía no hay un seguimiento asociado.</p>@endif
-                            @if ($solicitud->adopcionCompleta())<x-admin.boton variante="secundario" tamano="chico" class="mt-3" :href="route('admin.historial-adopciones.show', $solicitud)">Ver historial de la adopción</x-admin.boton>@endif
+                            @if ($solicitud->tieneHistorial())<x-admin.boton variante="secundario" tamano="chico" class="mt-3" :href="route('admin.historial-adopciones.show', $solicitud)">{{ $solicitud->seguimiento->terminoEnDevolucion() ? 'Ver lo que pasó (devolución)' : 'Ver historial de la adopción' }}</x-admin.boton>@endif
                         </div>
                     @endif
 

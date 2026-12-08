@@ -54,7 +54,9 @@
             <section class="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-4 sm:p-5" aria-labelledby="titulo-visitas">
                 <h2 id="titulo-visitas" class="text-base font-bold text-blue-950">Visitas de seguimiento</h2>
                 <p class="mt-1 text-sm text-slate-700">
-                    @if ($seguimiento?->estado === 'cerrado')
+                    @if ($seguimiento?->terminoEnDevolucion())
+                        El seguimiento terminó con la devolución de {{ $solicitud->mascota->nombre }} a la fundación, que {{ $solicitud->mascota->sexo === 'hembra' ? 'la' : 'lo' }} cuidará mientras se recupera. Gracias por avisarnos.
+                    @elseif ($seguimiento?->estado === 'cerrado')
                         ¡El seguimiento terminó! Gracias por cuidar a {{ $solicitud->mascota->nombre }}.
                     @else
                         Un voluntario de la fundación visitará a {{ $solicitud->mascota->nombre }} 2 veces y te escribirá por WhatsApp para coordinar el día.

@@ -114,7 +114,7 @@
                     ['Canceladas', $solicitudesPorEstado['cancelada'], 'gris'], ['Cerradas al adoptarse la mascota', $solicitudesPorEstado['cerrada'], 'gris'],
                 ]],
                 ['seguimientos', 'Seguimientos', [
-                    ['Sin voluntario', $seguimientosPorEstado['sin_asignar'], 'ambar'], ['Activos', $seguimientosPorEstado['activo'], 'azul'], ['Cerrados', $seguimientosPorEstado['cerrado'], 'gris'],
+                    ['Sin voluntario', $seguimientosPorEstado['sin_asignar'], 'ambar'], ['Activos', $seguimientosPorEstado['activo'], 'azul'], ['Cerrados', $seguimientosPorEstado['cerrado'], 'gris'], ['Devoluciones', $devoluciones, 'ambar'],
                     ['Visitas programadas', $visitasPorEstado['programada'], 'azul'], ['Visitas realizadas', $visitasPorEstado['realizada'], 'verde'], ['Visitas «No asistió»', $visitasPorEstado['no_asistio'], 'ambar'],
                 ]],
                 ['seguimientos', 'Incidencias', [

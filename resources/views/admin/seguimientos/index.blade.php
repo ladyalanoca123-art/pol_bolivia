@@ -74,6 +74,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('admin.seguimientos.show', $seguimiento) }}" class="text-lg font-bold text-blue-950 hover:underline">{{ $mascota->nombre }}</a>
                             <x-admin.estado de="seguimiento" :valor="$seguimiento->estado" />
+                            @if ($seguimiento->terminoEnDevolucion())<span class="inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-[13px] font-semibold text-orange-800 ring-1 ring-orange-300">↩ Devolución</span>@endif
                             @if ($listoParaCerrar)<x-admin.insignia tono="verde">Listo para cerrar</x-admin.insignia>@endif
                         </div>
                         <p class="mt-1 flex items-center gap-2 text-sm text-slate-700">
@@ -119,14 +120,12 @@
                         @if ($sinVoluntario)
                             <x-admin.boton variante="destacado" class="w-full sm:w-auto lg:w-full" :href="route('admin.seguimientos.show', $seguimiento)">Asignar voluntario</x-admin.boton>
                         @elseif ($listoParaCerrar)
-                            {{-- Listo: el administrador puede cerrarlo desde aquí (o revisarlo antes con «Ver detalle»). --}}
-                            <form method="POST" action="{{ route('admin.seguimientos.close', $seguimiento) }}" class="w-full sm:w-auto lg:w-full">@csrf @method('PATCH')
-                                <x-admin.boton variante="exito" class="w-full sm:w-auto lg:w-full" x-data
-                                    x-on:click="if (! confirm(@js('¿Cerrar el seguimiento de '.$mascota->nombre.'? Ya tiene las 2 visitas y nada pendiente. La adopción quedará completa.'))) $event.preventDefault()">
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                                    Cerrar seguimiento<span class="sr-only"> de {{ $mascota->nombre }}</span>
-                                </x-admin.boton>
-                            </form>
+                            {{-- Listo: «Cerrar seguimiento» abre su ficha en el formulario de cierre, donde se elige el resultado
+                                 (adopción completa o devolución). «Ver detalle» abre la ficha desde arriba. --}}
+                            <x-admin.boton variante="exito" class="w-full sm:w-auto lg:w-full" :href="route('admin.seguimientos.show', $seguimiento).'#cerrar'">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                                Cerrar seguimiento<span class="sr-only"> de {{ $mascota->nombre }}</span>
+                            </x-admin.boton>
                             <x-admin.boton variante="secundario" class="w-full sm:w-auto lg:w-full" :href="route('admin.seguimientos.show', $seguimiento)">Ver detalle<span class="sr-only"> de {{ $mascota->nombre }}</span></x-admin.boton>
                         @else
                             <x-admin.boton variante="secundario" class="w-full sm:w-auto lg:w-full" :href="route('admin.seguimientos.show', $seguimiento)">Ver detalle<span class="sr-only"> de {{ $mascota->nombre }}</span></x-admin.boton>

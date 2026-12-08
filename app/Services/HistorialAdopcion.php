@@ -121,8 +121,11 @@ class HistorialAdopcion
 
             if ($seguimiento->estado === 'cerrado') {
                 $cierre = $this->cambios('SeguimientoAdopcion', $seguimiento->id)->first(fn (Auditoria $a) => ($a->valores_nuevos['estado'] ?? null) === 'cerrado');
-                $agregar($seguimiento->fecha_cierre ?? $cierre?->created_at, 'seguimiento', 'verde', 'Seguimiento cerrado: adopción completada',
-                    $seguimiento->observaciones_cierre, self::persona($cierre?->usuario));
+                $devolucion = $seguimiento->terminoEnDevolucion();
+                $agregar($seguimiento->fecha_cierre ?? $cierre?->created_at, 'seguimiento', $devolucion ? 'ambar' : 'verde',
+                    $devolucion ? 'Seguimiento cerrado: devolución a la fundación' : 'Seguimiento cerrado: adopción completada',
+                    $seguimiento->observaciones_cierre ?? ($devolucion ? $solicitud->mascota->nombre.($solicitud->mascota->sexo === 'hembra' ? ' fue recogida' : ' fue recogido').' y queda en recuperación en el refugio.' : null),
+                    self::persona($cierre?->usuario));
             }
         }
 
