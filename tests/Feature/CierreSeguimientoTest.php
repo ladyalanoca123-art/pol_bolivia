@@ -32,7 +32,7 @@ class CierreSeguimientoTest extends TestCase
         $this->admin = User::factory()->create(['rol' => 'administrador']);
     }
 
-    public function test_con_una_incidencia_sin_atender_no_hay_boton_y_se_dice_que_falta(): void
+    public function test_con_una_incidencia_el_seguimiento_queda_detenido_y_sin_boton_de_cierre(): void
     {
         [$seguimiento, $voluntario] = $this->seguimientoActivo();
         Incidencia::create(['seguimiento_id' => $seguimiento->id, 'reportado_por' => $voluntario->id, 'tipo' => 'salud', 'descripcion' => 'Herida leve', 'estado' => 'pendiente']);
@@ -43,10 +43,10 @@ class CierreSeguimientoTest extends TestCase
             $seguimiento->pendientesParaCerrar()
         );
 
+        // Con una incidencia el seguimiento queda detenido: no se muestra el cierre.
         $this->actingAs($this->admin)->get(route('admin.seguimientos.show', $seguimiento))->assertOk()
-            ->assertSee('Para cerrar el seguimiento:')
-            ->assertSee('Atiende 1 incidencia pendiente.')
-            ->assertSee('Registra la visita programada del 12/11/2026')
+            ->assertSee('Seguimiento detenido por una incidencia')
+            ->assertDontSee('Para cerrar el seguimiento:')
             ->assertDontSee(route('admin.seguimientos.close', $seguimiento), false);
     }
 
@@ -59,7 +59,7 @@ class CierreSeguimientoTest extends TestCase
             ->from(route('admin.seguimientos.show', $seguimiento))
             ->patch(route('admin.seguimientos.close', $seguimiento))
             ->assertRedirect(route('admin.seguimientos.show', $seguimiento))
-            ->assertSessionHasErrors(['cierre' => 'Todavía no se puede cerrar: Atiende 1 incidencia pendiente. Faltan visitas: deben quedar registradas las 2 (realizada o «No asistió»). Van 0 de 2.']);
+            ->assertSessionHasErrors(['cierre' => 'Este seguimiento está detenido por una incidencia: el caso se coordina con la familia fuera del sistema y no se cierra como adopción completa.']);
 
         $this->assertSame('activo', $seguimiento->refresh()->estado);
     }
@@ -67,8 +67,6 @@ class CierreSeguimientoTest extends TestCase
     public function test_sin_pendientes_aparece_el_boton_y_se_cierra(): void
     {
         [$seguimiento, $voluntario] = $this->seguimientoActivo();
-        Incidencia::create(['seguimiento_id' => $seguimiento->id, 'reportado_por' => $voluntario->id, 'tipo' => 'salud', 'descripcion' => 'Revisión', 'estado' => 'atendida',
-            'comentarios_resolucion' => 'Resuelto', 'atendida_por' => $voluntario->id, 'atendida_at' => now()]);
         VisitaSeguimiento::create(['seguimiento_id' => $seguimiento->id, 'voluntario_id' => $voluntario->id, 'fecha_programada' => now()->toDateString(), 'estado' => 'no_asistio']);
 
         // Con una sola visita terminada todavía no se puede cerrar.

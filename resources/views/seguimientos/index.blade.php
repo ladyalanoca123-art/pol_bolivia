@@ -31,6 +31,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('seguimientos.show', $seguimiento) }}" class="text-lg font-bold text-blue-950 hover:underline">{{ $mascota->nombre }}</a>
                             <x-admin.estado de="seguimiento" :valor="$seguimiento->estado" />
+                            @if ($seguimiento->estado === 'activo' && $seguimiento->detenidoPorIncidencia())<span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[13px] font-semibold text-red-800 ring-1 ring-red-300">Detenido por incidencia</span>@endif
                         </div>
                         <p class="mt-0.5 text-sm text-slate-700">Familia: {{ $familia ? trim($familia->nombres.' '.$familia->apellidos) : '—' }}</p>
                         <p class="text-[13px] text-slate-500">Desde el {{ ($seguimiento->fecha_inicio ?? $seguimiento->created_at)->format('d/m/Y') }}</p>

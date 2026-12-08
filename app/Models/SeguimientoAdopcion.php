@@ -50,6 +50,15 @@ class SeguimientoAdopcion extends Model
     }
 
     /**
+     * Un seguimiento con una incidencia reportada queda detenido: las incidencias son casos graves, el caso se resuelve
+     * entre la fundación y la familia (fuera del sistema) y ya no se programan ni registran visitas.
+     */
+    public function detenidoPorIncidencia(): bool
+    {
+        return $this->relationLoaded('incidencias') ? $this->incidencias->isNotEmpty() : $this->incidencias()->exists();
+    }
+
+    /**
      * Seguimientos activos que el administrador ya puede cerrar: las mismas condiciones que pendientesParaCerrar()
      * (2 visitas terminadas, ninguna programada y ninguna incidencia sin atender). Cerrar sigue siendo del administrador.
      */
@@ -58,7 +67,7 @@ class SeguimientoAdopcion extends Model
         return $consulta->where('estado', 'activo')
             ->whereHas('visitas', fn (Builder $v) => $v->whereIn('estado', ['realizada', 'no_asistio']), '>=', 2)
             ->whereDoesntHave('visitas', fn (Builder $v) => $v->where('estado', 'programada'))
-            ->whereDoesntHave('incidencias', fn (Builder $i) => $i->where('estado', '<>', 'atendida'));
+            ->whereDoesntHave('incidencias'); // con una incidencia el seguimiento queda detenido (detenidoPorIncidencia)
     }
 
     /**

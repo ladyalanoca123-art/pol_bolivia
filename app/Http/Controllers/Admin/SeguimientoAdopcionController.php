@@ -114,6 +114,10 @@ class SeguimientoAdopcionController extends Controller
     {
         Gate::authorize('close', $seguimiento);
 
+        if ($seguimiento->detenidoPorIncidencia()) {
+            return back()->withErrors(['cierre' => 'Este seguimiento está detenido por una incidencia: el caso se coordina con la familia fuera del sistema y no se cierra como adopción completa.']);
+        }
+
         if ($pendientes = $seguimiento->pendientesParaCerrar()) {
             return back()->withErrors(['cierre' => 'Todavía no se puede cerrar: '.implode(' ', $pendientes)]);
         }
