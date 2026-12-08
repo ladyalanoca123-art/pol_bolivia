@@ -300,9 +300,11 @@ class SubidaMultipleFotosTest extends TestCase
     {
         $mascota = $this->mascota(fotos: 1);
         $ficha = route('admin.mascotas.show', $mascota);
+        // Un byte más que el post_max_size de este PHP, sea cual sea (en Laragon puede ser 2G).
+        $tamano = (new \ReflectionMethod(\Illuminate\Http\Middleware\ValidatePostSize::class, 'getPostMaxSize'))->invoke(new \Illuminate\Http\Middleware\ValidatePostSize) + 1;
 
         $this->actingAs($this->admin)
-            ->call('POST', route('admin.mascotas.fotos.store', $mascota), [], [], [], ['CONTENT_LENGTH' => (string) (200 * 1024 * 1024), 'HTTP_REFERER' => $ficha])
+            ->call('POST', route('admin.mascotas.fotos.store', $mascota), [], [], [], ['CONTENT_LENGTH' => (string) $tamano, 'HTTP_REFERER' => $ficha])
             ->assertStatus(413)
             ->assertSee('Las fotos seleccionadas superan el tamaño total permitido. Sube menos fotos a la vez o imágenes más livianas (máximo 10 MB cada una).')
             ->assertSee('<a href="'.$ficha.'" class="boton">Volver</a>', false);
