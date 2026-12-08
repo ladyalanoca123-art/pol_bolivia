@@ -111,7 +111,7 @@ class SolicitudAdopcionController extends Controller
                 ->orderBy('orden'),
                 // Visitas de seguimiento de las adopciones concretadas (solo estado y fechas).
                 'seguimiento:id,solicitud_id,estado',
-                'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado'])
+                'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado', 'seguimiento.incidencias:id,seguimiento_id'])
             ->latest()
             ->paginate(15);
 
@@ -127,6 +127,7 @@ class SolicitudAdopcionController extends Controller
             // Para el aviso de visitas: solo estado y fechas (nada de lo que anota el voluntario).
             'seguimiento:id,solicitud_id,estado',
             'seguimiento.visitas:id,seguimiento_id,fecha_programada,fecha_realizada,estado',
+            'seguimiento.incidencias:id,seguimiento_id',
         ]);
 
         // Fechas aproximadas de las 2 visitas, contadas desde la entrega (App\Support\FechasSeguimientoAdopcion).

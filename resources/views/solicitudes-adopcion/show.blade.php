@@ -50,11 +50,15 @@
                 $realizadas = $visitas->where('estado', 'realizada')->sortBy('fecha_realizada')->values();
                 $programada = $visitas->where('estado', 'programada')->sortBy('fecha_programada')->first();
                 $fecha = fn (string $f) => \Illuminate\Support\Carbon::parse($f)->translatedFormat('j \d\e F');
+                // Detenido por una incidencia: solo se muestran las visitas hechas y un aviso de pausa.
+                $enPausa = $seguimiento?->estado === 'activo' && $seguimiento->detenidoPorIncidencia();
             @endphp
             <section class="mt-6 rounded-xl border border-sky-200 bg-sky-50 p-4 sm:p-5" aria-labelledby="titulo-visitas">
                 <h2 id="titulo-visitas" class="text-base font-bold text-blue-950">Visitas de seguimiento</h2>
                 <p class="mt-1 text-sm text-slate-700">
-                    @if ($seguimiento?->estado === 'cerrado')
+                    @if ($enPausa)
+                        El seguimiento está en pausa. La fundación se comunicará contigo.
+                    @elseif ($seguimiento?->estado === 'cerrado')
                         ¡El seguimiento terminó! Gracias por cuidar a {{ $solicitud->mascota->nombre }}.
                     @else
                         Un voluntario de la fundación visitará a {{ $solicitud->mascota->nombre }} 2 veces y te escribirá por WhatsApp para coordinar el día.
@@ -66,6 +70,7 @@
                             $hecha = $realizadas->get($numero - 1);
                             $esLaSiguiente = $numero === $realizadas->count() + 1;
                         @endphp
+                        @continue($enPausa && ! $hecha)
                         <li class="flex items-start gap-3 rounded-lg bg-white px-3 py-2.5 text-sm ring-1 ring-sky-100">
                             @if ($hecha)
                                 <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>

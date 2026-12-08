@@ -21,6 +21,7 @@ class VoluntarioController extends Controller
         // Carga de trabajo: seguimientos activos de cada voluntario de esta página (el seguimiento guarda el id de usuario).
         $seguimientosActivos = SeguimientoAdopcion::query()
             ->where('estado', 'activo')
+            ->whereDoesntHave('incidencias') // los detenidos por incidencia ya no son carga de trabajo
             ->whereIn('voluntario_id', $voluntarios->pluck('usuario_id'))
             ->selectRaw('voluntario_id, count(*) as total')
             ->groupBy('voluntario_id')
